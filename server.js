@@ -1,0 +1,327 @@
+﻿const express = require("express");
+const cors = require("cors");
+const path = require("path");
+
+const app = express();
+const PORT = Number(process.env.PORT) || 3000;
+
+app.use(cors());
+app.use(express.static(__dirname));
+
+const cache = new Map();
+const CACHE_TTL = 10 * 60 * 1000;
+const ERROR_CACHE_TTL = 2 * 60 * 1000;
+
+const STEAM_APP_ID = 730;
+const STEAM_CURRENCY = 1; // USD
+
+const WEARS = [
+  "Factory New",
+  "Minimal Wear",
+  "Field-Tested",
+  "Well-Worn",
+  "Battle-Scarred",
+];
+
+// Steam Market'te bu kaplamalar yalnızca aşağıdaki aşınmalarda listelenir.
+// (CS2 item şeması / ByMykel CSGO-API "wears" verisiyle aynıdır.)
+const FINISH_WEARS = new Map([
+  ["fade", ["Factory New", "Minimal Wear"]],
+  ["doppler", ["Factory New", "Minimal Wear"]],
+  ["gamma doppler", ["Factory New", "Minimal Wear"]],
+  ["marble fade", ["Factory New", "Minimal Wear"]],
+  ["tiger tooth", ["Factory New", "Minimal Wear"]],
+  ["slaughter", ["Factory New", "Minimal Wear", "Field-Tested"]],
+  ["rust coat", ["Well-Worn", "Battle-Scarred"]],
+]);
+
+const KNIFE_OR_GLOVE_WORDS = /(knife|karambit|bayonet|daggers|gloves|wraps)/i;
+
+class SteamMarketError extends Error {
+  constructor(message, status = 502, code = "STEAM_ERROR") {
+    super(message);
+    this.name = "SteamMarketError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function parsePriceNumber(priceStr) {
+  if (!priceStr) return null;
+  const cleaned = String(priceStr).replace(/[^0-9.]/g, "");
+  const num = parseFloat(cleaned);
+  return Number.isFinite(num) ? num : null;
+}
+
+function normalizeName(rawName) {
+  let name = String(rawName || "").trim().replace(/\s+/g, " ");
+  if (!name) return { baseName: "", wear: null, isVanilla: false };
+
+  // "★" yerine "*" yazıldıysa düzelt.
+  name = name.replace(/^\*+\s*/, "★ ");
+
+  // Katalog isimleri "★" ile başlar; kullanıcı unutmuş olabilir.
+  if (!name.startsWith("★") && KNIFE_OR_GLOVE_WORDS.test(name)) {
+    name = `★ ${name}`;
+  }
+
+  // Doppler/Gamma Doppler fazları Steam'de ayrı market_hash_name değildir.
+  // "★ Karambit | Doppler (Ruby) (Factory New)" -> "★ Karambit | Doppler (Factory New)"
+  name = name.replace(
+    /(\|\s*(?:Gamma\s+)?Doppler)\s*\((Ruby|Sapphire|Black Pearl|Emerald|Phase\s*[1-4])\)/gi,
+    "$1"
+  );
+
+  // İsimde aşınma varsa ayır.
+  let wear = null;
+  const wearMatch = name.match(
+    /\s*\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)\s*$/i
+  );
+
+  if (wearMatch) {
+    wear =
+      WEARS.find((w) => w.toLowerCase() === wearMatch[1].toLowerCase()) ||
+      wearMatch[1];
+    name = name.slice(0, wearMatch.index).trim();
+  }
+
+  const isVanilla = name.startsWith("★") && !name.includes("|");
+  return { baseName: name, wear, isVanilla };
+}
+
+function getValidWears(baseName, isVanilla) {
+  if (isVanilla) return [];
+
+  // Eldivenlerde ve bıçak dışı skinlerde kaplama adı ne olursa olsun
+  // 5 aşınma da vardır. (Örn. "★ Specialist Gloves | Fade" bir bıçak
+  // Fade'i gibi kısıtlı değildir.)
+  if (!baseName.startsWith("★") || /(gloves|wraps)/i.test(baseName)) {
+    return WEARS;
+  }
+
+  const finish = baseName.split("|")[1]?.trim().toLowerCase() || "";
+  return FINISH_WEARS.get(finish) || WEARS;
+}
+
+function buildMarketHashName(baseName, wear, isVanilla) {
+  if (isVanilla) return baseName;
+  return `${baseName} (${wear})`;
+}
+
+async function getUsdTryRate() {
+  const key = "usd_try";
+  const cached = cache.get(key);
+  if (cached && Date.now() - cached.time < CACHE_TTL) {
+    return cached.value;
+  }
+
+  let res;
+  try {
+    res = await fetch("https://open.er-api.com/v6/latest/USD", {
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    const err = new Error(
+      "USD/TRY kuru alınamadı. İnternet bağlantısını kontrol et."
+    );
+    err.status = 502;
+    err.code = "RATE_UNAVAILABLE";
+    throw err;
+  }
+
+  if (!res.ok) {
+    const err = new Error(`USD/TRY kuru alınamadı (HTTP ${res.status}).`);
+    err.status = 502;
+    err.code = "RATE_UNAVAILABLE";
+    throw err;
+  }
+
+  const data = await res.json();
+  const rate = Number(data?.rates?.TRY);
+
+  if (!rate) {
+    const err = new Error("Geçersiz USD/TRY kur verisi alındı.");
+    err.status = 502;
+    err.code = "RATE_INVALID";
+    throw err;
+  }
+
+  cache.set(key, { value: rate, time: Date.now() });
+  return rate;
+}
+
+async function getSteamUsdPrice(marketHashName) {
+  const key = `steam_${marketHashName.toLowerCase()}`;
+  const cached = cache.get(key);
+  const ttl = cached?.error ? ERROR_CACHE_TTL : CACHE_TTL;
+
+  if (cached && Date.now() - cached.time < ttl) {
+    if (cached.error) throw cached.error;
+    return cached.value;
+  }
+
+  const url =
+    `https://steamcommunity.com/market/priceoverview/?appid=${STEAM_APP_ID}` +
+    `&currency=${STEAM_CURRENCY}&market_hash_name=${encodeURIComponent(marketHashName)}`;
+
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) CS2Combo/1.0",
+        Accept: "application/json, text/plain, */*",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    const error = new SteamMarketError(
+      "Steam Market'e bağlanılamadı. İnternet bağlantısını kontrol et.",
+      502,
+      "STEAM_UNREACHABLE"
+    );
+    cache.set(key, { error, time: Date.now() });
+    throw error;
+  }
+
+  if (res.status === 429) {
+    const error = new SteamMarketError(
+      "Steam Market istek limiti aşıldı. Lütfen birkaç dakika sonra tekrar dene.",
+      429,
+      "RATE_LIMITED"
+    );
+    cache.set(key, { error, time: Date.now() });
+    throw error;
+  }
+
+  if (!res.ok) {
+    const error = new SteamMarketError(
+      `Steam yanıt vermedi (HTTP ${res.status}).`,
+      502,
+      "STEAM_HTTP"
+    );
+    cache.set(key, { error, time: Date.now() });
+    throw error;
+  }
+
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    const error = new SteamMarketError(
+      "Steam Market geçersiz bir yanıt döndü.",
+      502,
+      "STEAM_INVALID_RESPONSE"
+    );
+    cache.set(key, { error, time: Date.now() });
+    throw error;
+  }
+
+  if (data?.success === false) {
+    const error = new SteamMarketError(
+      `Steam Market'te "${marketHashName}" bulunamadı. İsim ve aşınma bilgisini kontrol et.`,
+      404,
+      "NOT_FOUND"
+    );
+    cache.set(key, { error, time: Date.now() });
+    throw error;
+  }
+
+  const price =
+    parsePriceNumber(data.lowest_price) ??
+    parsePriceNumber(data.median_price);
+
+  if (price === null) {
+    const error = new SteamMarketError(
+      `Steam Market'te "${marketHashName}" için aktif ilan/fiyat yok. ` +
+        "Bu aşınma listelenmiyor olabilir; farklı bir aşınma dene.",
+      404,
+      "NO_LISTINGS"
+    );
+    cache.set(key, { error, time: Date.now() });
+    throw error;
+  }
+
+  cache.set(key, { value: price, time: Date.now() });
+  return price;
+}
+
+app.get("/api/price", async (req, res) => {
+  const rawName = (req.query.name || "").trim();
+  const requestedWear = (req.query.wear || "").trim();
+
+  if (!rawName) {
+    return res.status(400).json({
+      error: "Skin adı gerekli.",
+      code: "NAME_REQUIRED",
+    });
+  }
+
+  const { baseName, wear: nameWear, isVanilla } = normalizeName(rawName);
+  const validWears = getValidWears(baseName, isVanilla);
+
+  // İsimde aşınma varsa o kullanılır; yoksa query'deki aşınma.
+  let wear = nameWear || requestedWear || "";
+
+  if (wear && !WEARS.includes(wear)) {
+    return res.status(400).json({
+      error: `Geçersiz aşınma değeri: "${wear}".`,
+      code: "INVALID_WEAR",
+      marketHashName: baseName,
+      validWears,
+    });
+  }
+
+  if (!isVanilla) {
+    if (!wear) wear = validWears[0] || "Factory New";
+
+    if (!validWears.includes(wear)) {
+      return res.status(400).json({
+        error:
+          `"${baseName}" için "${wear}" aşınması Steam Market'te yok. ` +
+          `Geçerli aşınmalar: ${validWears.join(", ")}.`,
+        code: "INVALID_WEAR",
+        marketHashName: baseName,
+        validWears,
+        suggestedWear: validWears[0],
+      });
+    }
+  }
+
+  const marketHashName = buildMarketHashName(baseName, wear, isVanilla);
+
+  try {
+    const [usd, exchangeRate] = await Promise.all([
+      getSteamUsdPrice(marketHashName),
+      getUsdTryRate(),
+    ]);
+
+    res.json({
+      name: baseName,
+      wear: isVanilla ? null : wear,
+      marketHashName,
+      usd: Number(usd.toFixed(2)),
+      try: Number((usd * exchangeRate).toFixed(2)),
+      exchangeRate,
+      validWears,
+    });
+  } catch (err) {
+    const status = err.status || 500;
+    const body = {
+      error: err.message || "Fiyat sorgulanırken hata oluştu.",
+      code: err.code || "PRICE_ERROR",
+      marketHashName,
+      validWears,
+    };
+
+    if (status >= 500) {
+      console.error("Fiyat hatası:", err);
+    }
+
+    res.status(status).json(body);
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Sunucu çalışıyor -> http://localhost:${PORT}/index2.html`);
+});

@@ -1,0 +1,1666 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 COMBO</title>
+
+<style>
+:root {
+    --bg:#090d14;
+    --panel:#141c29;
+    --panel2:#1e2b3d;
+    --orange:#ff9d35;
+    --muted:#9ba8bb;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    background:var(--bg);
+    color:white;
+    font-family:Arial,sans-serif;
+}
+
+header {
+    padding:22px 7%;
+    background:#101722;
+    border-bottom:1px solid #273346;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo {
+    color:var(--orange);
+    font-size:25px;
+    font-weight:900;
+}
+
+nav {
+    display:flex;
+    gap:25px;
+}
+
+nav a {
+    color:#b8c2d0;
+    text-decoration:none;
+    font-size:14px;
+}
+
+nav a:hover {
+    color:var(--orange);
+}
+
+.hero {
+    text-align:center;
+    padding:85px 20px;
+    background:radial-gradient(ellipse,#293d5a,#090d14 75%);
+}
+
+.hero h1 {
+    font-size:clamp(34px,5vw,55px);
+    margin-bottom:15px;
+}
+
+.hero h1 span {
+    color:var(--orange);
+}
+
+.hero p {
+    color:#abb8ca;
+    line-height:1.7;
+}
+
+.hero a {
+    display:inline-block;
+    margin-top:25px;
+    padding:14px 25px;
+    background:var(--orange);
+    color:#111;
+    border-radius:7px;
+    font-weight:bold;
+    text-decoration:none;
+}
+
+.container {
+    max-width:1250px;
+    margin:auto;
+    padding:45px 22px;
+}
+
+.section-title {
+    font-size:26px;
+    margin-bottom:12px;
+}
+
+.subtitle {
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.6;
+    margin-bottom:25px;
+}
+
+.filters {
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-bottom:22px;
+}
+
+.filter {
+    background:var(--panel);
+    border:1px solid #34445b;
+    color:white;
+    padding:11px 17px;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+.filter.active,.filter:hover {
+    background:var(--orange);
+    color:#111;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(245px,1fr));
+    gap:20px;
+}
+
+.card {
+    background:var(--panel);
+    border:1px solid #29374c;
+    border-radius:12px;
+    overflow:hidden;
+    transition:.2s;
+}
+
+.card:hover {
+    transform:translateY(-5px);
+    border-color:var(--orange);
+}
+
+.card-images {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:5px;
+    padding:10px;
+    background:#101722;
+}
+
+.card-images img {
+    width:100%;
+    height:125px;
+    object-fit:contain;
+}
+
+.card-info {
+    padding:17px;
+}
+
+.card-info h3 {
+    font-size:17px;
+    margin-bottom:12px;
+}
+
+.card-info p {
+    color:#aab6c7;
+    font-size:13px;
+    margin:9px 0;
+    overflow-wrap:anywhere;
+}
+
+.tag {
+    display:inline-block;
+    background:#29384c;
+    color:#ffbd73;
+    padding:6px 10px;
+    border-radius:5px;
+    font-size:11px;
+    margin-top:5px;
+}
+
+.main-btn {
+    width:100%;
+    margin-top:15px;
+    padding:12px;
+    background:var(--orange);
+    color:#111;
+    border:0;
+    border-radius:7px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.main-btn:hover {
+    background:#ffb45e;
+}
+
+.search {
+    width:100%;
+    padding:14px;
+    background:var(--panel);
+    color:white;
+    border:1px solid #34445b;
+    border-radius:8px;
+    margin-bottom:20px;
+    outline:none;
+}
+
+.builder {
+    margin-top:70px;
+    padding:28px;
+    background:var(--panel);
+    border:1px solid #2d3b50;
+    border-radius:13px;
+}
+
+.builder label {
+    display:block;
+    margin:20px 0 9px;
+    color:#c5cfdd;
+    font-size:14px;
+}
+
+.builder input,
+.builder select {
+    width:100%;
+    padding:14px;
+    background:#0c131e;
+    border:1px solid #384b64;
+    border-radius:7px;
+    color:white;
+    outline:none;
+}
+
+.builder input:focus,
+.builder select:focus {
+    border-color:var(--orange);
+}
+
+.builder input::placeholder {
+    color:#718096;
+}
+
+.suggestions {
+    color:#8593a7;
+    font-size:12px;
+    margin-top:8px;
+}
+
+.preview-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-top:25px;
+}
+
+.preview-card {
+    background:#0c131e;
+    border:1px solid #2c3b51;
+    border-radius:10px;
+    padding:15px;
+    text-align:center;
+    min-width:0;
+}
+
+.preview-card img {
+    width:100%;
+    height:220px;
+    object-fit:contain;
+}
+
+.preview-card h3 {
+    font-size:14px;
+    overflow-wrap:anywhere;
+    margin:10px 0;
+}
+
+.preview-card p {
+    color:var(--orange);
+    font-size:12px;
+}
+
+.no-image {
+    height:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#8795a9;
+    font-size:13px;
+}
+
+.action-buttons {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+.action-buttons button {
+    flex:1;
+    min-width:150px;
+    padding:13px;
+    border-radius:7px;
+    border:0;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.random-btn {
+    background:#30425b;
+    color:white;
+}
+
+.clear-btn {
+    background:#283244;
+    color:#ddd;
+}
+
+.result {
+    margin-top:20px;
+    background:var(--panel2);
+    padding:15px;
+    text-align:center;
+    color:#ffbd73;
+    border-radius:8px;
+    line-height:1.8;
+}
+
+.price-box {
+    margin-top:20px;
+    padding:22px;
+    background:#101a28;
+    border:1px solid #394b63;
+    border-radius:10px;
+}
+
+.price-box h3 {
+    color:var(--orange);
+    margin-bottom:15px;
+}
+
+.price-row {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 0;
+    border-bottom:1px solid #29384c;
+    font-size:14px;
+}
+
+.price-total {
+    margin-top:20px;
+    text-align:center;
+}
+
+.price-total h2 {
+    color:#ffbd73;
+    margin:8px 0;
+}
+
+.price-note {
+    color:#8493a8;
+    font-size:11px;
+    margin-top:15px;
+    line-height:1.7;
+}
+
+footer {
+    margin-top:60px;
+    padding:30px;
+    text-align:center;
+    background:#101722;
+    color:#8996a9;
+    font-size:13px;
+    line-height:2;
+}
+
+.load-more {
+    display:block;
+    margin:30px auto;
+    padding:13px 25px;
+    background:var(--panel2);
+    color:white;
+    border:1px solid #40516b;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+@media(max-width:650px) {
+    header {
+        flex-direction:column;
+        gap:18px;
+    }
+
+    nav {
+        gap:16px;
+    }
+
+    .preview-grid {
+        grid-template-columns:1fr;
+    }
+
+    .builder {
+        padding:18px;
+    }
+
+    .price-row {
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CS2 COMBO</div>
+
+    <nav>
+        <a href="#hazir">Hazır Kombinler</a>
+        <a href="#katalog">Skin Kataloğu</a>
+        <a href="#olustur">Kombin Oluştur</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>YOUR STYLE. <span>YOUR COMBO.</span></h1>
+
+    <p>
+        CS2 bıçak ve eldivenlerini keşfet.
+        Renk uyumunu bul ve kendi kombinini oluştur.
+    </p>
+
+    <a href="#hazir">Kombinleri Keşfet</a>
+</section>
+
+<main class="container">
+
+<section id="hazir">
+
+    <h2 class="section-title">Hazır Renk Kombinasyonları</h2>
+
+    <p class="subtitle">
+        Senin için farklı bıçak ve eldiven eşleşmeleri.
+    </p>
+
+    <div class="filters" id="presetFilters">
+
+        <button class="filter active" onclick="filterPresets('Hepsi',this)">Hepsi</button>
+        <button class="filter" onclick="filterPresets('Mavi',this)">🔵 Mavi</button>
+        <button class="filter" onclick="filterPresets('Kırmızı',this)">🔴 Kırmızı</button>
+        <button class="filter" onclick="filterPresets('Mor',this)">🟣 Mor</button>
+        <button class="filter" onclick="filterPresets('Yeşil',this)">🟢 Yeşil</button>
+        <button class="filter" onclick="filterPresets('Siyah',this)">⚫ Siyah</button>
+        <button class="filter" onclick="filterPresets('Altın',this)">🟡 Altın</button>
+
+    </div>
+
+    <div class="grid" id="presetGrid"></div>
+
+</section>
+
+<section id="katalog" style="margin-top:75px">
+
+    <h2 class="section-title">Skin Kataloğu</h2>
+
+    <p class="subtitle">
+        Bıçak ve eldivenleri ara, istediğini kombinine ekle.
+    </p>
+
+    <input class="search" id="search" placeholder="Skin adı ara...">
+
+    <div class="filters" id="catalogFilters">
+
+        <button class="filter active" onclick="setType('Hepsi',this)">Hepsi</button>
+        <button class="filter" onclick="setType('knife',this)">Bıçaklar</button>
+        <button class="filter" onclick="setType('glove',this)">Eldivenler</button>
+
+    </div>
+
+    <div class="filters" id="colorFilters">
+
+        <button class="filter active" onclick="setColor('Hepsi',this)">Tüm Renkler</button>
+        <button class="filter" onclick="setColor('Mavi',this)">Mavi</button>
+        <button class="filter" onclick="setColor('Kırmızı',this)">Kırmızı</button>
+        <button class="filter" onclick="setColor('Mor',this)">Mor</button>
+        <button class="filter" onclick="setColor('Yeşil',this)">Yeşil</button>
+        <button class="filter" onclick="setColor('Siyah',this)">Siyah</button>
+        <button class="filter" onclick="setColor('Altın',this)">Altın</button>
+
+    </div>
+
+    <p class="subtitle" id="status">Skinler yükleniyor...</p>
+
+    <div class="grid" id="skinGrid"></div>
+
+    <button class="load-more" id="loadMore"
+        onclick="showMore()" style="display:none">
+        Daha Fazla Göster
+    </button>
+
+</section>
+
+<section class="builder" id="olustur">
+
+    <h2 class="section-title">Kendi Kombinini Oluştur</h2>
+
+    <p class="subtitle">
+        İstediğin bıçak ve eldiven adını kendin yaz.
+        Katalogdan da seçebilirsin.
+    </p>
+
+    <label>🔪 Bıçak adı</label>
+
+    <input
+        type="text"
+        id="customKnife"
+        list="knifeOptions"
+        placeholder="Örnek: ★ Karambit | Doppler"
+        oninput="updatePreview()"
+    >
+
+    <datalist id="knifeOptions"></datalist>
+
+    <label>🧤 Eldiven adı</label>
+
+    <input
+        type="text"
+        id="customGlove"
+        list="gloveOptions"
+        placeholder="Örnek: ★ Sport Gloves | Vice"
+        oninput="updatePreview()"
+    >
+
+    <datalist id="gloveOptions"></datalist>
+
+    <label>Bıçak aşınma durumu</label>
+
+    <select id="knifeWear" onchange="schedulePriceUpdate()">
+        <option>Factory New</option>
+        <option>Minimal Wear</option>
+        <option>Field-Tested</option>
+        <option>Well-Worn</option>
+        <option>Battle-Scarred</option>
+    </select>
+
+    <label>Eldiven aşınma durumu</label>
+
+    <select id="gloveWear" onchange="schedulePriceUpdate()">
+        <option>Factory New</option>
+        <option>Minimal Wear</option>
+        <option selected>Field-Tested</option>
+        <option>Well-Worn</option>
+        <option>Battle-Scarred</option>
+    </select>
+
+    <div class="preview-grid">
+
+        <div class="preview-card">
+            <p>BIÇAK</p>
+            <div id="knifeImageArea">
+                <div class="no-image">Henüz bıçak seçilmedi</div>
+            </div>
+            <h3 id="knifeName">Bıçak bekleniyor</h3>
+        </div>
+
+        <div class="preview-card">
+            <p>ELDİVEN</p>
+            <div id="gloveImageArea">
+                <div class="no-image">Henüz eldiven seçilmedi</div>
+            </div>
+            <h3 id="gloveName">Eldiven bekleniyor</h3>
+        </div>
+
+    </div>
+
+    <div class="action-buttons">
+
+        <button class="random-btn" onclick="randomCombo()">
+            🎲 Rastgele Kombin Oluştur
+        </button>
+
+        <button class="clear-btn" onclick="clearCombo()">
+            Temizle
+        </button>
+
+    </div>
+
+    <div class="result" id="result">
+        Kendi tarzını oluştur!
+    </div>
+
+    <div class="price-box" id="priceSummary">
+
+        <h3>💰 Kombin Fiyatı</h3>
+
+        <p style="color:#9ba8bb">
+            Fiyatları görmek için bıçak ve eldiven seç.
+        </p>
+
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+    <strong>CS2 COMBO</strong>
+    <br>
+    Counter-Strike 2 hayranları için hazırlanmıştır.
+    <br>
+    Resmî Valve sitesi değildir.
+</footer>
+
+<script>
+
+// SKIN API
+
+const API =
+"https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json";
+
+let allSkins = [];
+let knives = [];
+let gloves = [];
+let presets = [];
+
+let typeFilter = "Hepsi";
+let colorFilter = "Hepsi";
+let presetFilter = "Hepsi";
+
+let visibleCount = 48;
+let priceTimer;
+
+const WEAR_OPTIONS = [
+    "Factory New",
+    "Minimal Wear",
+    "Field-Tested",
+    "Well-Worn",
+    "Battle-Scarred"
+];
+
+// HTML GÜVENLİĞİ
+
+function safe(text) {
+    return String(text ?? "").replace(/[&<>"']/g,c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[c]);
+}
+
+// TÜR BELİRLEME
+
+function getType(item) {
+
+    const name = (item.name || "").toLowerCase();
+    const category = (item.category?.name || "").toLowerCase();
+    const weapon = (item.weapon?.name || "").toLowerCase();
+
+    if (
+        category.includes("glove") ||
+        weapon.includes("glove") ||
+        name.includes("gloves") ||
+        name.includes("wraps")
+    ) return "glove";
+
+    if (
+        category.includes("knife") ||
+        weapon.includes("knife") ||
+        name.includes("knife") ||
+        name.startsWith("★")
+    ) return "knife";
+
+    return null;
+}
+
+// RENK BELİRLEME
+
+function getColor(name) {
+
+    const n = name.toLowerCase();
+
+    if (/ruby|crimson|slaughter|blood|red/.test(n))
+        return "Kırmızı";
+
+    if (/sapphire|blue|cobalt|superconductor/.test(n))
+        return "Mavi";
+
+    if (/violet|purple|pandora|ultraviolet|phase 2/.test(n))
+        return "Mor";
+
+    if (/emerald|gamma|green|jade|forest/.test(n))
+        return "Yeşil";
+
+    if (/black|charcoal|slate|dark|noir/.test(n))
+        return "Siyah";
+
+    if (/gold|fade|tiger tooth|lore|bronze/.test(n))
+        return "Altın";
+
+    return "Diğer";
+}
+
+// SKİNLERİ YÜKLE
+
+async function loadSkins() {
+
+    try {
+
+        document.getElementById("status").textContent =
+            "Skin kataloğu yükleniyor...";
+
+        const response = await fetch(API);
+
+        if (!response.ok) throw new Error("API bağlantısı başarısız.");
+
+        const data = await response.json();
+
+        const byName = new Map();
+
+        data
+            .filter(x => x.name && x.image)
+            .map(x => ({
+                ...x,
+                type:getType(x),
+                color:getColor(x.name)
+            }))
+            .filter(x => x.type !== null)
+            .forEach(item => {
+
+                const key = item.name.toLowerCase();
+                const existing = byName.get(key);
+
+                if (!existing) {
+                    byName.set(key, item);
+                    return;
+                }
+
+                // Doppler/Gamma Doppler aynı isimle birden fazla faz
+                // olarak geliyor. Katalogda tek kart göstermek için
+                // temsili görsel olarak Phase 1'i tut.
+                const existingPhase = existing.pattern?.id || "";
+                const itemPhase = item.pattern?.id || "";
+
+                if (
+                    !/phase1/.test(existingPhase) &&
+                    /phase1/.test(itemPhase)
+                ) {
+                    byName.set(key, item);
+                }
+            });
+
+        allSkins = [...byName.values()];
+
+        knives = allSkins.filter(x => x.type === "knife");
+        gloves = allSkins.filter(x => x.type === "glove");
+
+        createSuggestions();
+        createPresets();
+        renderPresets();
+        renderCatalog();
+
+    } catch(error) {
+
+        document.getElementById("status").textContent =
+            "Skinler yüklenemedi. İnternet bağlantını kontrol et.";
+
+        console.error(error);
+    }
+}
+
+// ÖNERİLER
+
+function createSuggestions() {
+
+    document.getElementById("knifeOptions").innerHTML =
+        knives.map(x => `<option value="${safe(x.name)}">`).join("");
+
+    document.getElementById("gloveOptions").innerHTML =
+        gloves.map(x => `<option value="${safe(x.name)}">`).join("");
+}
+
+// HAZIR KOMBINLER
+
+function createPresets() {
+
+    presets = [];
+
+    const colors = [
+        "Mavi","Kırmızı","Mor","Yeşil","Siyah","Altın"
+    ];
+
+    colors.forEach(color => {
+
+        const k = knives.filter(x => x.color === color);
+        const g = gloves.filter(x => x.color === color);
+
+        if (!k.length || !g.length) return;
+
+        const count = Math.min(5,k.length,g.length);
+
+        for (let i=0;i<count;i++) {
+
+            presets.push({
+                knife:k[i],
+                glove:g[(i*2)%g.length],
+                color
+            });
+
+        }
+    });
+}
+
+// HAZIR KOMBINLERİ GÖSTER
+
+function renderPresets() {
+
+    const grid = document.getElementById("presetGrid");
+
+    const filtered = presets.filter(x =>
+        presetFilter === "Hepsi" || x.color === presetFilter
+    );
+
+    if (!filtered.length) {
+        grid.innerHTML =
+            `<p style="color:#aaa">Bu renk grubunda eşleşme bulunamadı.</p>`;
+        return;
+    }
+
+    grid.innerHTML = filtered.map(combo => `
+
+        <div class="card">
+
+            <div class="card-images">
+
+                <img src="${safe(combo.knife.image)}"
+                     alt="${safe(combo.knife.name)}" loading="lazy">
+
+                <img src="${safe(combo.glove.image)}"
+                     alt="${safe(combo.glove.name)}" loading="lazy">
+
+            </div>
+
+            <div class="card-info">
+
+                <h3>${combo.color} Kombini</h3>
+
+                <p>🔪 ${safe(combo.knife.name)}</p>
+
+                <p>🧤 ${safe(combo.glove.name)}</p>
+
+                <span class="tag">${combo.color} Tema</span>
+
+                <button class="main-btn"
+                    onclick="usePreset(${presets.indexOf(combo)})">
+                    Bu Kombini Kullan
+                </button>
+
+            </div>
+        </div>
+
+    `).join("");
+}
+
+function filterPresets(color,button) {
+
+    presetFilter = color;
+
+    document.querySelectorAll("#presetFilters .filter")
+        .forEach(x => x.classList.remove("active"));
+
+    button.classList.add("active");
+
+    renderPresets();
+}
+
+// HAZIR KOMBIN SEÇ
+
+function usePreset(index) {
+
+    const combo = presets[index];
+
+    document.getElementById("customKnife").value =
+        combo.knife.name;
+
+    document.getElementById("customGlove").value =
+        combo.glove.name;
+
+    updatePreview();
+
+    document.getElementById("olustur").scrollIntoView({
+        behavior:"smooth"
+    });
+}
+
+// KATALOG
+
+// Türkçe karakterleri sadeleştirip aramayı normalize eder.
+function normalizeTr(value) {
+
+    return String(value ?? "")
+        .toLocaleLowerCase("tr-TR")
+        .replace(/ı/g, "i")
+        .replace(/ş/g, "s")
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+}
+
+// Renk adları ve o renge ait skin/kaplama anahtar kelimeleri.
+const COLOR_GROUPS = [
+    {
+        color: "Mavi",
+        aliases: [
+            "mavi", "blue", "lacivert", "navy", "turkuaz", "turquoise",
+            "cyan", "teal", "aqua", "sapphire", "cobalt", "azure", "indigo"
+        ],
+        keywords: [
+            "doppler", "bright water", "amphibious", "cobalt", "polygon",
+            "cool mint", "superconductor", "mogul", "lunar weave",
+            "blue steel", "blue", "sapphire", "azure", "aqua", "teal",
+            "cyan", "navy", "indigo", "turquoise"
+        ]
+    },
+    {
+        color: "Kırmızı",
+        aliases: [
+            "kirmizi", "kırmızı", "red", "ruby", "crimson", "scarlet",
+            "bordo", "bordeaux", "wine"
+        ],
+        keywords: [
+            "ruby", "crimson", "slaughter", "blood", "red", "scarlet",
+            "carmine", "wine", "bordeaux"
+        ]
+    },
+    {
+        color: "Yeşil",
+        aliases: [
+            "yesil", "yeşil", "green", "emerald", "jade", "lime",
+            "forest", "zumrut", "zümrüt"
+        ],
+        keywords: [
+            "emerald", "gamma", "green", "jade", "forest", "lime",
+            "grass", "sage"
+        ]
+    },
+    {
+        color: "Altın",
+        aliases: [
+            "altin", "altın", "gold", "golden", "sari", "sarı",
+            "yellow", "amber"
+        ],
+        keywords: [
+            "gold", "fade", "tiger tooth", "lore", "bronze", "amber",
+            "yellow", "sand", "desert", "brass", "honey"
+        ]
+    },
+    {
+        color: "Mor",
+        aliases: [
+            "mor", "purple", "violet", "lila", "lilac", "ultraviolet"
+        ],
+        keywords: [
+            "violet", "purple", "pandora", "ultraviolet", "lilac",
+            "lavender", "amethyst", "magenta"
+        ]
+    },
+    {
+        color: "Turuncu",
+        aliases: [
+            "turuncu", "orange", "kiremit", "terracotta"
+        ],
+        keywords: [
+            "orange", "amber", "ember", "scorched", "desert", "sand",
+            "case hardened", "terracotta"
+        ]
+    },
+    {
+        color: "Pembe",
+        aliases: [
+            "pembe", "pink", "rose", "fuchsia", "magenta"
+        ],
+        keywords: [
+            "pink", "rose", "magenta", "fuchsia", "bubblegum", "candy"
+        ]
+    },
+    {
+        color: "Siyah",
+        aliases: [
+            "siyah", "black", "dark", "noir", "night", "gece"
+        ],
+        keywords: [
+            "black", "charcoal", "slate", "dark", "noir", "night",
+            "obsidian", "onyx", "shadow"
+        ]
+    },
+    {
+        color: "Beyaz",
+        aliases: [
+            "beyaz", "white", "snow", "frost", "arctic", "ice"
+        ],
+        keywords: [
+            "white", "snow", "frost", "arctic", "ice", "blizzard",
+            "polar", "ivory", "bone"
+        ]
+    }
+];
+
+const COLOR_ALIASES = {};
+
+COLOR_GROUPS.forEach(group => {
+    group.aliases.forEach(alias => {
+        COLOR_ALIASES[normalizeTr(alias)] = group;
+    });
+});
+
+// İsim araması + renk adı/alias eşleşmesi.
+function matchesSearch(item, query) {
+
+    const q = normalizeTr(query);
+
+    if (!q) return true;
+
+    const name = normalizeTr(item.name);
+    const color = normalizeTr(item.color);
+
+    // 1) İsimde doğrudan geçiyorsa mevcut arama davranışı korunur.
+    if (name.includes(q)) return true;
+
+    // 2) Sorgu tamamen bir renk adıysa (mavi, blue, sarı...).
+    const alias = COLOR_ALIASES[q];
+
+    if (alias) {
+        if (color === normalizeTr(alias.color)) return true;
+
+        return alias.keywords.some(keyword =>
+            name.includes(normalizeTr(keyword))
+        );
+    }
+
+    // 3) "mavi karambit" gibi renk + isim birlikte yazıldıysa.
+    const tokens = q.split(" ").filter(Boolean);
+    const colorToken = tokens.find(token => COLOR_ALIASES[token]);
+
+    if (colorToken) {
+
+        const rest = tokens
+            .filter(token => token !== colorToken)
+            .join(" ");
+
+        if (rest && !name.includes(rest)) return false;
+
+        const group = COLOR_ALIASES[colorToken];
+
+        return color === normalizeTr(group.color) ||
+            group.keywords.some(keyword =>
+                name.includes(normalizeTr(keyword))
+            );
+    }
+
+    return false;
+}
+
+function renderCatalog() {
+
+    const search =
+        document.getElementById("search").value.trim();
+
+    const filtered = allSkins.filter(item => {
+
+        return (
+            (typeFilter === "Hepsi" || item.type === typeFilter) &&
+            (colorFilter === "Hepsi" || item.color === colorFilter) &&
+            matchesSearch(item, search)
+        );
+    });
+
+    document.getElementById("status").textContent =
+        `${filtered.length} skin bulundu.`;
+
+    const shown = filtered.slice(0,visibleCount);
+
+    document.getElementById("skinGrid").innerHTML =
+        shown.map(item => {
+
+            const index = allSkins.indexOf(item);
+
+            return `
+                <div class="card">
+
+                    <div class="card-images" style="grid-template-columns:1fr">
+
+                        <img src="${safe(item.image)}"
+                             alt="${safe(item.name)}"
+                             loading="lazy">
+
+                    </div>
+
+                    <div class="card-info">
+
+                        <h3>${safe(item.name)}</h3>
+
+                        <span class="tag">
+                            ${item.type === "knife" ? "BIÇAK" : "ELDİVEN"}
+                            · ${item.color}
+                        </span>
+
+                        <button class="main-btn"
+                            onclick="chooseSkin(${index})">
+                            Kombinime Ekle
+                        </button>
+
+                    </div>
+
+                </div>
+            `;
+        }).join("");
+
+    document.getElementById("loadMore").style.display =
+        filtered.length > visibleCount ? "block" : "none";
+
+    if (!filtered.length) {
+        document.getElementById("skinGrid").innerHTML =
+            `<p style="color:#aaa">Skin bulunamadı.</p>`;
+    }
+}
+
+function setType(type,button) {
+
+    typeFilter = type;
+    visibleCount = 48;
+
+    document.querySelectorAll("#catalogFilters .filter")
+        .forEach(x => x.classList.remove("active"));
+
+    button.classList.add("active");
+
+    renderCatalog();
+}
+
+function setColor(color,button) {
+
+    colorFilter = color;
+    visibleCount = 48;
+
+    document.querySelectorAll("#colorFilters .filter")
+        .forEach(x => x.classList.remove("active"));
+
+    button.classList.add("active");
+
+    renderCatalog();
+}
+
+function showMore() {
+    visibleCount += 48;
+    renderCatalog();
+}
+
+// SKİN SEÇ
+
+function chooseSkin(index) {
+
+    const item = allSkins[index];
+
+    if (item.type === "knife") {
+        document.getElementById("customKnife").value = item.name;
+    } else {
+        document.getElementById("customGlove").value = item.name;
+    }
+
+    updatePreview();
+
+    document.getElementById("olustur").scrollIntoView({
+        behavior:"smooth"
+    });
+}
+
+// İSİMDEN SKİN BUL
+
+function findSkin(name,type) {
+
+    const needle = String(name || "").trim().toLowerCase();
+
+    if (!needle) return null;
+
+    // "★" yalnızca katalog isimlerinin başında var; parça aramada çıkar.
+    const plainNeedle = needle.replace(/^★\s*/, "");
+
+    if (plainNeedle.length < 2) return null;
+
+    const exact = allSkins.find(x =>
+        x.type === type &&
+        x.name.toLowerCase() === needle
+    );
+
+    if (exact) return exact;
+
+    return allSkins.find(x =>
+        x.type === type &&
+        x.name.toLowerCase().includes(plainNeedle)
+    ) || null;
+}
+
+// İSİM VE AŞINMA DÜZELTME
+
+function normalizeTypedName(name) {
+
+    let value = String(name || "").trim().replace(/\s+/g, " ");
+
+    if (!value) return "";
+
+    value = value.replace(/^\*+\s*/, "★ ");
+
+    if (!value.startsWith("★")) {
+        value = `★ ${value}`;
+    }
+
+    return value;
+}
+
+function resolveSkin(name,type) {
+
+    const normalized = normalizeTypedName(name);
+
+    if (!normalized) return null;
+
+    return findSkin(normalized,type);
+}
+
+function findExactSkin(name,type) {
+
+    if (!name) return null;
+
+    return allSkins.find(x =>
+        x.type === type &&
+        x.name.toLowerCase() === name.toLowerCase()
+    ) || null;
+}
+
+function getItemWears(item) {
+
+    if (!item) return [...WEAR_OPTIONS];
+
+    if (item.type === "knife" && (!item.wears || !item.wears.length)) {
+        return [];
+    }
+
+    const wears = (item.wears || [])
+        .map(w => w.name)
+        .filter(Boolean);
+
+    return wears.length ? wears : [...WEAR_OPTIONS];
+}
+
+function syncWearSelect(item,selectId) {
+
+    const select = document.getElementById(selectId);
+
+    if (!select) return;
+
+    const wears = getItemWears(item);
+    const signature = wears.join("|");
+    const previous = select.value;
+
+    if (select.dataset.wears === signature) {
+
+        if (!wears.length) {
+            select.disabled = true;
+            return;
+        }
+
+        select.disabled = false;
+
+        if (!wears.includes(previous)) {
+            select.value = wears[0];
+        }
+
+        return;
+    }
+
+    select.dataset.wears = signature;
+
+    if (!wears.length) {
+        select.innerHTML = `<option value="">Aşınma yok (vanilla)</option>`;
+        select.disabled = true;
+        return;
+    }
+
+    select.disabled = false;
+    select.innerHTML = wears
+        .map(w => `<option value="${safe(w)}">${safe(w)}</option>`)
+        .join("");
+
+    select.value = wears.includes(previous) ? previous : wears[0];
+}
+
+function getWearForRequest(item,selectedWear) {
+
+    const wears = getItemWears(item);
+
+    if (!wears.length) return "";
+    if (wears.includes(selectedWear)) return selectedWear;
+
+    return wears[0];
+}
+
+// ÖNİZLEME
+
+function updatePreview() {
+
+    const knifeName =
+        document.getElementById("customKnife").value.trim();
+
+    const gloveName =
+        document.getElementById("customGlove").value.trim();
+
+    const knifeTyped = normalizeTypedName(knifeName);
+    const gloveTyped = normalizeTypedName(gloveName);
+
+    const knife = findSkin(knifeTyped,"knife");
+    const glove = findSkin(gloveTyped,"glove");
+
+    syncWearSelect(findExactSkin(knifeTyped,"knife"),"knifeWear");
+    syncWearSelect(findExactSkin(gloveTyped,"glove"),"gloveWear");
+
+    document.getElementById("knifeName").textContent =
+        knifeName || "Bıçak bekleniyor";
+
+    document.getElementById("gloveName").textContent =
+        gloveName || "Eldiven bekleniyor";
+
+    document.getElementById("knifeImageArea").innerHTML =
+        knife
+        ? `<img src="${safe(knife.image)}" alt="${safe(knife.name)}">`
+        : `<div class="no-image">Bıçak görseli bulunamadı.</div>`;
+
+    document.getElementById("gloveImageArea").innerHTML =
+        glove
+        ? `<img src="${safe(glove.image)}" alt="${safe(glove.name)}">`
+        : `<div class="no-image">Eldiven görseli bulunamadı.</div>`;
+
+    const result = document.getElementById("result");
+
+    if (knife && glove) {
+
+        result.textContent = knife.color === glove.color
+            ? `✓ ${knife.color} renk uyumlu kombin hazır!`
+            : `Bıçak: ${knife.color} | Eldiven: ${glove.color}`;
+
+    } else {
+        result.textContent = "Bıçak ve eldiven seçimini tamamla.";
+    }
+
+    schedulePriceUpdate();
+}
+
+// RASTGELE KOMBIN
+
+function randomCombo() {
+
+    const colors = [
+        "Mavi","Kırmızı","Mor","Yeşil","Siyah","Altın"
+    ];
+
+    const available = colors.filter(color =>
+        knives.some(x => x.color === color) &&
+        gloves.some(x => x.color === color)
+    );
+
+    if (!available.length) {
+        alert("Eşleşen renk bulunamadı.");
+        return;
+    }
+
+    const color =
+        available[Math.floor(Math.random()*available.length)];
+
+    const k = knives.filter(x => x.color === color);
+    const g = gloves.filter(x => x.color === color);
+
+    const knife = k[Math.floor(Math.random()*k.length)];
+    const glove = g[Math.floor(Math.random()*g.length)];
+
+    document.getElementById("customKnife").value = knife.name;
+    document.getElementById("customGlove").value = glove.name;
+
+    updatePreview();
+}
+
+// TEMİZLE
+
+function clearCombo() {
+
+    document.getElementById("customKnife").value = "";
+    document.getElementById("customGlove").value = "";
+
+    updatePreview();
+}
+
+// ARAMA
+
+document.getElementById("search").addEventListener("input",() => {
+    visibleCount = 48;
+    renderCatalog();
+});
+
+// =================================
+// FİYAT SİSTEMİ
+// =================================
+
+async function getPrice(name,wear) {
+
+    const params = new URLSearchParams({ name });
+
+    if (wear) {
+        params.set("wear", wear);
+    }
+
+    const response = await fetch(
+        "http://localhost:3000/api/price?" + params.toString()
+    );
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Fiyat sunucusu geçersiz bir yanıt döndü.");
+    }
+
+    if (!response.ok) {
+
+        const error = new Error(
+            data.error || `Fiyat alınamadı (HTTP ${response.status})`
+        );
+
+        error.code = data.code;
+        error.validWears = data.validWears;
+        error.marketHashName = data.marketHashName;
+
+        throw error;
+    }
+
+    return data;
+}
+
+function money(value,currency) {
+
+    return new Intl.NumberFormat(
+        currency === "TRY" ? "tr-TR" : "en-US",
+        {
+            style:"currency",
+            currency:currency
+        }
+    ).format(value);
+}
+
+async function loadComboPrices() {
+
+    const knifeRaw =
+        document.getElementById("customKnife").value.trim();
+
+    const gloveRaw =
+        document.getElementById("customGlove").value.trim();
+
+    const box =
+        document.getElementById("priceSummary");
+
+    if (!knifeRaw || !gloveRaw) {
+        box.innerHTML = `
+            <h3>💰 Kombin Fiyatı</h3>
+            <p style="color:#9ba8bb">
+                Fiyat için bıçak ve eldiven seç.
+            </p>
+        `;
+        return;
+    }
+
+    const knifeItem = resolveSkin(knifeRaw,"knife");
+    const gloveItem = resolveSkin(gloveRaw,"glove");
+
+    syncWearSelect(knifeItem,"knifeWear");
+    syncWearSelect(gloveItem,"gloveWear");
+
+    const knifeName =
+        knifeItem ? knifeItem.name : normalizeTypedName(knifeRaw);
+
+    const gloveName =
+        gloveItem ? gloveItem.name : normalizeTypedName(gloveRaw);
+
+    const knifeWear =
+        getWearForRequest(
+            knifeItem,
+            document.getElementById("knifeWear").value
+        );
+
+    const gloveWear =
+        getWearForRequest(
+            gloveItem,
+            document.getElementById("gloveWear").value
+        );
+
+    box.innerHTML = `
+        <h3>💰 Kombin Fiyatı</h3>
+        <p style="color:#9ba8bb">Güncel fiyatlar alınıyor...</p>
+    `;
+
+    const [knifeResult,gloveResult] = await Promise.allSettled([
+
+        getPrice(knifeName,knifeWear),
+        getPrice(gloveName,gloveWear)
+
+    ]);
+
+    const knifePrice =
+        knifeResult.status === "fulfilled" ? knifeResult.value : null;
+
+    const glovePrice =
+        gloveResult.status === "fulfilled" ? gloveResult.value : null;
+
+    const knifeError =
+        knifeResult.status === "rejected" ? knifeResult.reason : null;
+
+    const gloveError =
+        gloveResult.status === "rejected" ? gloveResult.reason : null;
+
+    const exchangeRate =
+        knifePrice?.exchangeRate ??
+        glovePrice?.exchangeRate ??
+        null;
+
+    const priceCell = (price,error) => {
+
+        if (price) {
+            return `${money(price.usd,"USD")} / ${money(price.try,"TRY")}`;
+        }
+
+        return `<span style="color:#ff9d35">${safe(
+            error?.message || "Fiyat alınamadı"
+        )}</span>`;
+    };
+
+    const rows = `
+        <div class="price-row">
+            <span>🔪 Bıçak</span>
+            <span>${priceCell(knifePrice,knifeError)}</span>
+        </div>
+
+        <div class="price-row">
+            <span>🧤 Eldiven</span>
+            <span>${priceCell(glovePrice,gloveError)}</span>
+        </div>
+    `;
+
+    if (knifePrice && glovePrice) {
+
+        const totalUSD =
+            knifePrice.usd + glovePrice.usd;
+
+        const totalTRY =
+            knifePrice.try + glovePrice.try;
+
+        box.innerHTML = `
+
+            <h3>💰 Kombin Fiyatı</h3>
+
+            ${rows}
+
+            <div class="price-total">
+
+                <p>TOPLAM KOMBIN FİYATI</p>
+
+                <h2>${money(totalUSD,"USD")}</h2>
+
+                <h2>${money(totalTRY,"TRY")}</h2>
+
+            </div>
+
+            <div class="price-note">
+                Kaynak: Steam Community Market.<br>
+                USD/TRY kuru: ${exchangeRate.toFixed(4)}.<br>
+                Sorgulanan Steam adları:
+                ${safe(knifePrice.marketHashName)} ·
+                ${safe(glovePrice.marketHashName)}.<br>
+                Fiyatlar piyasa verilerine göre değişebilir.
+            </div>
+        `;
+
+        return;
+    }
+
+    if (knifePrice || glovePrice) {
+
+        const partial = knifePrice || glovePrice;
+
+        box.innerHTML = `
+
+            <h3>💰 Kombin Fiyatı</h3>
+
+            ${rows}
+
+            <div class="price-total">
+
+                <p>KISMİ TOPLAM</p>
+
+                <h2>${money(partial.usd,"USD")}</h2>
+
+                <h2>${money(partial.try,"TRY")}</h2>
+
+            </div>
+
+            <div class="price-note">
+                Diğer ürünün fiyatı alınamadı. Steam Market'te seçili
+                aşınma listelenmiyor olabilir; farklı bir aşınma dene.<br>
+                USD/TRY kuru:
+                ${exchangeRate ? exchangeRate.toFixed(4) : "-"}.
+            </div>
+        `;
+
+        return;
+    }
+
+    box.innerHTML = `
+
+        <h3>💰 Kombin Fiyatı</h3>
+
+        ${rows}
+
+        <p style="font-size:12px;color:#9ba8bb;margin-top:10px">
+            Fiyat sunucusunun çalıştığından ve ürün adlarının
+            Steam Market'te bulunduğundan emin ol.
+            Seçili aşınma için ilan olmayabilir; farklı bir aşınma dene.
+        </p>
+    `;
+}
+
+function schedulePriceUpdate() {
+
+    clearTimeout(priceTimer);
+
+    priceTimer = setTimeout(() => {
+        loadComboPrices();
+    },1200);
+
+}
+
+// BAŞLAT
+
+loadSkins();
+
+</script>
+
+</body>
+</html>
