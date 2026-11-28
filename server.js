@@ -6,7 +6,25 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 app.use(cors());
-app.use(express.static(__dirname));
+
+// Sunucu kodu ve bağımlılıklar statik olarak dışarıya açılmasın.
+const BLOCKED_PATHS =
+  /^\/(?:server\.js|package(?:-lock)?\.json|node_modules|\.git|\.env)(?:\/|$)/i;
+
+app.use((req, res, next) => {
+  if (BLOCKED_PATHS.test(req.path)) {
+    return res.status(404).send("Not found");
+  }
+  next();
+});
+
+// Statik dosyalar (HTML, görsel vb.). "/" için otomatik index araması kapalı.
+app.use(express.static(__dirname, { index: false, dotfiles: "ignore" }));
+
+// Ana sayfa: combo.html (kombinasyon.html) doğrudan sunulur.
+app.get(/^\/(?:index\.html|combo\.html|kombinasyon\.html)?$/, (req, res) => {
+  res.sendFile(path.join(__dirname, "combo.html"));
+});
 
 const cache = new Map();
 const CACHE_TTL = 10 * 60 * 1000;
@@ -323,5 +341,5 @@ app.get("/api/price", async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Sunucu çalışıyor -> http://localhost:${PORT}/index2.html`);
+  console.log(`Sunucu çalışıyor -> http://localhost:${PORT}/`);
 });
