@@ -380,6 +380,52 @@ app.get("/api/skins", async (req, res) => {
     });
   }
 });
+
+// Aşınmaya göre skin görselleri (her aşınmanın kendi resmi).
+const WEAR_URL =
+  "https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins_not_grouped.json";
+let wearCache = null;
+let wearLoading = null;
+
+async function buildWearImages() {
+  const r = await fetch(WEAR_URL, { signal: AbortSignal.timeout(120000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+
+  let data = await r.json();
+  const map = {};
+
+  for (const x of data) {
+    const hash = x && x.market_hash_name;
+    if (!hash || !x.image) continue;
+    if (/^(StatTrak|Souvenir)/.test(hash)) continue;
+    map[hash] = x.image;
+  }
+
+  data = null;
+  return JSON.stringify(map);
+}
+
+app.get("/api/wear-images", async (req, res) => {
+  try {
+    if (!wearCache || Date.now() - wearCache.time > SKINS_TTL) {
+      if (!wearLoading) {
+        wearLoading = buildWearImages().finally(() => {
+          wearLoading = null;
+        });
+      }
+      wearCache = { time: Date.now(), body: await wearLoading };
+    }
+
+    res.type("application/json").send(wearCache.body);
+  } catch (err) {
+    if (wearCache) {
+      return res.type("application/json").send(wearCache.body);
+    }
+    console.error("Aşınma görselleri hatası:", err);
+    res.status(502).json({ error: "Aşınma görselleri alınamadı." });
+  }
+});
 app.listen(PORT, () => {
+
   console.log(`Sunucu çalışıyor -> http://localhost:${PORT}/`);
 });
