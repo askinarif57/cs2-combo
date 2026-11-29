@@ -559,7 +559,7 @@ footer {
 
     <label>Bıçak aşınma durumu</label>
 
-    <select id="knifeWear" onchange="schedulePriceUpdate()">
+    <select id="knifeWear" onchange="updatePreview()">
         <option>Factory New</option>
         <option>Minimal Wear</option>
         <option>Field-Tested</option>
@@ -569,7 +569,7 @@ footer {
 
     <label>Eldiven aşınma durumu</label>
 
-    <select id="gloveWear" onchange="schedulePriceUpdate()">
+    <select id="gloveWear" onchange="updatePreview()">
         <option>Factory New</option>
         <option>Minimal Wear</option>
         <option selected>Field-Tested</option>
@@ -1266,7 +1266,8 @@ function renderCatalog() {
 
                     <div class="card-images" style="grid-template-columns:1fr">
 
-                        <img src="${safe(item.image)}"
+                        <img id="cardImg${index}"
+                             src="${safe(item.image)}"
                              alt="${safe(item.name)}"
                              loading="lazy">
 
@@ -1304,6 +1305,53 @@ function renderCatalog() {
     }
 }
 
+// AŞINMAYA GÖRE GÖRSEL
+
+let wearImages = {};
+
+async function loadWearImages() {
+
+    try {
+        const response = await fetch("/api/wear-images");
+        if (!response.ok) return;
+        wearImages = await response.json();
+    } catch (error) {
+        // Görseller gelmezse normal görsel kullanılır.
+        console.warn("Aşınma görselleri alınamadı.", error);
+    }
+}
+
+function wearImageUrl(item,wear) {
+
+    if (!item) return "";
+    if (!wear) return item.image;
+
+    return wearImages[`${item.name} (${wear})`] || item.image;
+}
+
+function wearImgTag(item,wear) {
+
+    return `<img src="${safe(wearImageUrl(item,wear))}"
+                 alt="${safe(item.name)}"
+                 onerror="this.onerror=null;this.src='${safe(item.image)}'">`;
+}
+
+function changeWearImage(index) {
+
+    const item = allSkins[index];
+    const img = document.getElementById("cardImg" + index);
+    const select = document.getElementById("wearSel" + index);
+
+    if (!item || !img || !select) return;
+
+    img.onerror = () => {
+        img.onerror = null;
+        img.src = item.image;
+    };
+
+    img.src = wearImageUrl(item,select.value);
+}
+
 // SİLAH FİYATI (AK-47 / Desert Eagle)
 
 function weaponPriceHtml(item,index) {
@@ -1314,7 +1362,8 @@ function weaponPriceHtml(item,index) {
 
     return `
         <select id="wearSel${index}" class="search"
-            style="margin:12px 0 0;padding:10px">
+            style="margin:12px 0 0;padding:10px"
+            onchange="changeWearImage(${index})">
             ${options}
         </select>
 
@@ -1550,12 +1599,12 @@ function updatePreview() {
 
     document.getElementById("knifeImageArea").innerHTML =
         knife
-        ? `<img src="${safe(knife.image)}" alt="${safe(knife.name)}">`
+        ? wearImgTag(knife, document.getElementById("knifeWear").value)
         : `<div class="no-image">Bıçak görseli bulunamadı.</div>`;
 
     document.getElementById("gloveImageArea").innerHTML =
         glove
-        ? `<img src="${safe(glove.image)}" alt="${safe(glove.name)}">`
+        ? wearImgTag(glove, document.getElementById("gloveWear").value)
         : `<div class="no-image">Eldiven görseli bulunamadı.</div>`;
 
     const result = document.getElementById("result");
@@ -1867,6 +1916,7 @@ function schedulePriceUpdate() {
 // BAŞLAT
 
 loadSkins();
+loadWearImages();
 
 </script>
 
