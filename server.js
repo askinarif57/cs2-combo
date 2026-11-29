@@ -339,7 +339,47 @@ app.get("/api/price", async (req, res) => {
     res.status(status).json(body);
   }
 });
+// Skin kataloğu: tarayıcı doğrudan GitHub'a gitmesin, sunucu çekip önbellekte tutsun.
+const SKINS_URL =
+  "https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json";
+const SKINS_TTL = 6 * 60 * 60 * 1000;
+let skinsCache = null;
 
+app.get("/api/skins", async (req, res) => {
+  try {
+    if (!skinsCache || Date.now() - skinsCache.time > SKINS_TTL) {
+      const r = await fetch(SKINS_URL, { signal: AbortSignal.timeout(60000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
+
+      const slim = data
+        .filter((x) => x && x.name && x.image)
+        .map((x) => ({
+          name: x.name,
+          image: x.image,
+          category: x.category ? { name: x.category.name } : null,
+          weapon: x.weapon ? { name: x.weapon.name } : null,
+          pattern: x.pattern ? { id: x.pattern.id } : null,
+          wears: Array.isArray(x.wears)
+            ? x.wears.map((w) => ({ name: w.name }))
+            : [],
+        }));
+
+      skinsCache = { time: Date.now(), body: JSON.stringify(slim) };
+    }
+
+    res.type("application/json").send(skinsCache.body);
+  } catch (err) {
+    if (skinsCache) {
+      return res.type("application/json").send(skinsCache.body);
+    }
+    console.error("Skin kataloğu hatası:", err);
+    res.status(502).json({
+      error: "Skin kataloğu alınamadı.",
+      code: "SKINS_UNAVAILABLE",
+    });
+  }
+});
 app.listen(PORT, () => {
   console.log(`Sunucu çalışıyor -> http://localhost:${PORT}/`);
 });
