@@ -426,6 +426,139 @@ footer {
         flex-direction:column;
     }
 }
+
+/* SKİN DETAY PENCERESİ */
+
+.card[data-index] {
+    cursor:pointer;
+}
+
+.modal-bg {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    background:rgba(5,9,15,.82);
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    overflow-y:auto;
+}
+
+.modal {
+    position:relative;
+    width:100%;
+    max-width:940px;
+    max-height:92vh;
+    overflow-y:auto;
+    background:var(--panel);
+    border:1px solid #34445b;
+    border-radius:14px;
+    padding:26px;
+}
+
+.modal-close {
+    position:absolute;
+    top:12px;
+    right:14px;
+    width:34px;
+    height:34px;
+    background:#283244;
+    color:#ddd;
+    border:0;
+    border-radius:7px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.modal-grid {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+    gap:26px;
+}
+
+.modal-left {
+    background:#101722;
+    border-radius:12px;
+    padding:16px;
+    text-align:center;
+    align-self:start;
+}
+
+.modal-left img {
+    width:100%;
+    max-height:300px;
+    object-fit:contain;
+}
+
+.modal h2 {
+    font-size:22px;
+    margin-bottom:10px;
+    overflow-wrap:anywhere;
+    padding-right:40px;
+}
+
+.modal-sec {
+    margin-top:18px;
+}
+
+.modal-sec h4 {
+    color:var(--orange);
+    font-size:12px;
+    letter-spacing:.6px;
+    margin-bottom:9px;
+}
+
+.modal-price {
+    background:#101a28;
+    border:1px solid #394b63;
+    border-radius:10px;
+    padding:16px;
+    text-align:center;
+}
+
+.modal-usd {
+    font-size:26px;
+    font-weight:bold;
+    color:#ffbd73;
+}
+
+.modal-try {
+    font-size:18px;
+    color:#ffbd73;
+    margin-top:2px;
+}
+
+.modal-rows {
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:8px 18px;
+    font-size:13px;
+}
+
+.modal-rows span:nth-child(odd) {
+    color:var(--muted);
+}
+
+.wt-row {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:8px 0;
+    border-bottom:1px solid #29384c;
+    font-size:13px;
+}
+
+@media(max-width:700px) {
+
+    .modal-grid {
+        grid-template-columns:1fr;
+    }
+
+    .modal {
+        padding:18px;
+    }
+}
 </style>
 </head>
 
@@ -645,6 +778,11 @@ footer {
     <br>
     Resmî Valve sitesi değildir.
 </footer>
+
+<div class="modal-bg" id="skinModal"
+     onclick="if(event.target===this)closeSkin()">
+    <div class="modal" id="skinModalBody"></div>
+</div>
 
 <script>
 
@@ -1426,7 +1564,7 @@ function renderCatalog() {
             const index = allSkins.indexOf(item);
 
             return `
-                <div class="card">
+                <div class="card" data-index="${index}">
 
                     <div class="card-images" style="grid-template-columns:1fr">
 
@@ -1513,6 +1651,379 @@ function changeWearImage(index) {
     };
 
     img.src = wearImageUrl(item,select.value);
+}
+
+// SKİN DETAY PENCERESİ
+
+const TYPE_LABELS = {
+    knife:"Bıçak", glove:"Eldiven", ak:"AK-47", deagle:"Desert Eagle",
+    awp:"AWP", m4a4:"M4A4", m4a1s:"M4A1-S", usp:"USP-S", glock:"Glock-18"
+};
+
+const FLOAT_RANGES = [
+    ["Factory New",0,0.07,"FN"],
+    ["Minimal Wear",0.07,0.15,"MW"],
+    ["Field-Tested",0.15,0.38,"FT"],
+    ["Well-Worn",0.38,0.45,"WW"],
+    ["Battle-Scarred",0.45,1,"BS"]
+];
+
+let modalIndex = -1;
+let modalWear = "";
+let modalST = false;
+let modalToken = 0;
+let modalTable = {};
+
+function cleanText(value) {
+
+    return String(value ?? "")
+        .replace(/<[^>]*>/g," ")
+        .replace(/\\n/g," ")
+        .replace(/\s+/g," ")
+        .trim();
+}
+
+function teamLabel(name) {
+
+    const n = String(name || "").toLowerCase();
+
+    if (!n) return "";
+    if (n.includes("both")) return "Her iki takım";
+    if (n.includes("counter")) return "Counter-Terrorist (CT)";
+    if (n.includes("terror")) return "Terrorist (T)";
+
+    return name;
+}
+
+function floatBarHtml(item,wear) {
+
+    const min = typeof item.min_float === "number" ? item.min_float : 0;
+    const max = typeof item.max_float === "number" ? item.max_float : 1;
+
+    const cells = FLOAT_RANGES.map(r => {
+
+        const inRange = r[2] > min && r[1] < max;
+        const active = r[0] === wear;
+
+        return `
+            <div style="flex:1;text-align:center;padding:8px 2px;
+                font-size:11px;border-radius:5px;
+                background:${active ? "var(--orange)" : "#0c131e"};
+                color:${active ? "#111" : "#c5cfdd"};
+                opacity:${inRange ? 1 : 0.3};
+                border:1px solid ${active ? "var(--orange)" : "#2c3b51"}">
+                <strong>${r[3]}</strong><br>${r[1]}–${r[2]}
+            </div>`;
+    }).join("");
+
+    return `<div style="display:flex;gap:4px">${cells}</div>`;
+}
+
+function openSkin(index) {
+
+    const item = allSkins[index];
+
+    if (!item) return;
+
+    modalIndex = index;
+    modalWear = getItemWears(item)[0] || "";
+    modalST = false;
+
+    renderModal();
+
+    document.getElementById("skinModal").style.display = "flex";
+    document.body.style.overflow = "hidden";
+
+    loadModalPrice();
+}
+
+function closeSkin() {
+
+    modalIndex = -1;
+    modalToken++;
+
+    document.getElementById("skinModal").style.display = "none";
+    document.body.style.overflow = "";
+}
+
+function setModalWear(i) {
+
+    const item = allSkins[modalIndex];
+
+    if (!item) return;
+
+    modalWear = getItemWears(item)[i] || "";
+
+    renderModal();
+    loadModalPrice();
+}
+
+function toggleModalST(checked) {
+
+    modalST = !!checked;
+
+    renderModal();
+    loadModalPrice();
+}
+
+function renderModal() {
+
+    const item = allSkins[modalIndex];
+
+    if (!item) return;
+
+    const wears = getItemWears(item);
+    const stattrak = modalST && !!item.stattrak;
+    const key = `${modalIndex}|${stattrak}`;
+    const cached = modalTable[key] || {};
+
+    const rarityColor =
+        item.rarity && /^#[0-9a-f]{3,8}$/i.test(item.rarity.color || "")
+            ? item.rarity.color : "#8493a8";
+
+    const tags = [
+        `<span class="tag">${safe(TYPE_LABELS[item.type] || item.type)}</span>`,
+        `<span class="tag">${safe(item.color)}</span>`,
+        item.rarity && item.rarity.name
+            ? `<span class="tag" style="border:1px solid ${rarityColor};
+                  color:${rarityColor}">${safe(item.rarity.name)}</span>`
+            : ""
+    ].join(" ");
+
+    const chips = wears.map((w,i) => `
+        <button class="filter ${w === modalWear ? "active" : ""}"
+            style="padding:8px 12px;font-size:12px"
+            onclick="setModalWear(${i})">${safe(w)}</button>
+    `).join("");
+
+    const wearSection = wears.length ? `
+        <div class="modal-sec">
+            <h4>AŞINMA DURUMU</h4>
+            <div class="filters" style="margin-bottom:0">${chips}</div>
+        </div>` : "";
+
+    const stSection = item.stattrak ? `
+        <label style="display:flex;align-items:center;gap:8px;
+            margin-top:14px;font-size:14px;color:#ffbd73;cursor:pointer">
+            <input type="checkbox" ${stattrak ? "checked" : ""}
+                onchange="toggleModalST(this.checked)">
+            StatTrak™
+        </label>` : "";
+
+    const floatSection = wears.length ? `
+        <div class="modal-sec">
+            <h4>FLOAT ARALIĞI</h4>
+            ${floatBarHtml(item,modalWear)}
+            <p style="color:var(--muted);font-size:12px;margin-top:8px">
+                Bu skinin float değeri:
+                ${typeof item.min_float === "number" ? item.min_float : "?"}
+                –
+                ${typeof item.max_float === "number" ? item.max_float : "?"}
+            </p>
+        </div>` : "";
+
+    const rows = [
+        ["Tür", TYPE_LABELS[item.type] || item.type],
+        ["Renk grubu", item.color],
+        ["Nadirlik", item.rarity && item.rarity.name],
+        ["Koleksiyon", item.collection],
+        ["Takım", teamLabel(item.team)],
+        ["StatTrak™", item.stattrak ? "Var" : "Yok"],
+        ["Souvenir", item.souvenir ? "Var" : "Yok"],
+        ["Aşınmalar", wears.length ? wears.join(", ") : "Aşınma yok (vanilla)"]
+    ].filter(r => r[1]);
+
+    const rowsHtml = rows
+        .map(r => `<span>${safe(r[0])}</span><span>${safe(r[1])}</span>`)
+        .join("");
+
+    const description = cleanText(item.description);
+
+    const crates = Array.isArray(item.crates) && item.crates.length
+        ? `<div class="modal-sec">
+               <h4>ÇIKTIĞI KASALAR</h4>
+               <p style="font-size:13px;color:#c5cfdd;line-height:1.7">
+                   ${item.crates.map(safe).join(" · ")}
+               </p>
+           </div>` : "";
+
+    const tableRows = wears.map((w,i) => `
+        <div class="wt-row">
+            <span>${safe(w)}</span>
+            <span id="mt_${i}">${safe(cached[w] || "")}</span>
+        </div>`).join("");
+
+    const allWears = wears.length ? `
+        <div class="modal-sec">
+            <h4>TÜM AŞINMALARIN FİYATI</h4>
+            ${tableRows}
+            <button class="main-btn" id="mAllBtn"
+                style="margin-top:12px;background:#30425b;color:#fff"
+                onclick="loadAllWearPrices()">
+                Tüm Aşınma Fiyatlarını Getir
+            </button>
+            <p style="color:var(--muted);font-size:11px;margin-top:8px">
+                Steam'i yormamak için fiyatlar sırayla gelir.
+            </p>
+        </div>` : "";
+
+    const addButton = item.type === "knife" || item.type === "glove"
+        ? `<button class="main-btn"
+               onclick="chooseSkin(${modalIndex});closeSkin()">
+               Kombinime Ekle
+           </button>` : "";
+
+    document.getElementById("skinModalBody").innerHTML = `
+
+        <button class="modal-close" onclick="closeSkin()">✕</button>
+
+        <div class="modal-grid">
+
+            <div class="modal-left">
+                <img src="${safe(wearImageUrl(item,modalWear))}"
+                     alt="${safe(item.name)}"
+                     onerror="this.onerror=null;this.src='${safe(item.image)}'">
+                <p style="color:var(--muted);font-size:13px;margin-top:8px">
+                    ${safe(modalWear || "Vanilla")}${stattrak ? " · StatTrak™" : ""}
+                </p>
+            </div>
+
+            <div>
+
+                <h2>${safe(item.name)}</h2>
+
+                <div>${tags}</div>
+
+                ${wearSection}
+                ${stSection}
+
+                <div class="modal-sec">
+                    <h4>GÜNCEL FİYAT (STEAM MARKET)</h4>
+                    <div class="modal-price" id="mPrice"></div>
+                </div>
+
+                ${floatSection}
+
+                <div class="modal-sec">
+                    <h4>BİLGİLER</h4>
+                    <div class="modal-rows">${rowsHtml}</div>
+                </div>
+
+                ${description ? `
+                <div class="modal-sec">
+                    <h4>AÇIKLAMA</h4>
+                    <p style="font-size:13px;color:#c5cfdd;line-height:1.7">
+                        ${safe(description)}
+                    </p>
+                </div>` : ""}
+
+                ${crates}
+                ${allWears}
+
+                <div style="margin-top:18px">${addButton}</div>
+
+            </div>
+        </div>
+    `;
+}
+
+async function loadModalPrice() {
+
+    const item = allSkins[modalIndex];
+    const box = document.getElementById("mPrice");
+
+    if (!item || !box) return;
+
+    const token = ++modalToken;
+    const stattrak = modalST && !!item.stattrak;
+
+    box.innerHTML =
+        `<span style="color:#9ba8bb">Fiyat alınıyor...</span>`;
+
+    try {
+
+        const p = await getPrice(item.name,modalWear,stattrak);
+
+        if (token !== modalToken) return;
+
+        const target = document.getElementById("mPrice");
+        if (!target) return;
+
+        const url =
+            "https://steamcommunity.com/market/listings/730/" +
+            encodeURIComponent(p.marketHashName);
+
+        target.innerHTML = `
+            <div class="modal-usd">${money(p.usd,"USD")}</div>
+            <div class="modal-try">${money(p.try,"TRY")}</div>
+            <a href="${safe(url)}" target="_blank" rel="noopener"
+               style="display:inline-block;margin-top:10px;font-size:12px;
+                      color:#ffbd73">Steam Market'te aç ↗</a>
+            <div style="color:#8493a8;font-size:11px;margin-top:6px">
+                ${safe(p.marketHashName)}
+            </div>`;
+
+    } catch(error) {
+
+        if (token !== modalToken) return;
+
+        const target = document.getElementById("mPrice");
+        if (!target) return;
+
+        target.innerHTML = `<span style="color:#ff9d35;font-size:13px">
+            ${safe(error.message || "Fiyat alınamadı.")}</span>`;
+    }
+}
+
+async function loadAllWearPrices() {
+
+    const idx = modalIndex;
+    const item = allSkins[idx];
+
+    if (!item) return;
+
+    const wears = getItemWears(item);
+    const stattrak = modalST && !!item.stattrak;
+    const key = `${idx}|${stattrak}`;
+
+    modalTable[key] = modalTable[key] || {};
+
+    const button = document.getElementById("mAllBtn");
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Fiyatlar alınıyor...";
+    }
+
+    for (let i = 0; i < wears.length; i++) {
+
+        if (modalIndex !== idx ||
+            (modalST && !!item.stattrak) !== stattrak) return;
+
+        const w = wears[i];
+
+        if (modalTable[key][w]) continue;
+
+        try {
+            const p = await getPrice(item.name,w,stattrak);
+            modalTable[key][w] =
+                `${money(p.usd,"USD")} / ${money(p.try,"TRY")}`;
+        } catch(error) {
+            modalTable[key][w] = "—";
+        }
+
+        const cell = document.getElementById("mt_" + i);
+        if (cell && modalIndex === idx) cell.textContent = modalTable[key][w];
+
+        await new Promise(resolve => setTimeout(resolve,900));
+    }
+
+    const done = document.getElementById("mAllBtn");
+
+    if (done && modalIndex === idx) {
+        done.disabled = false;
+        done.textContent = "Tüm Aşınma Fiyatlarını Getir";
+    }
 }
 
 // SİLAH FİYATI (AK-47 / Desert Eagle)
@@ -2101,6 +2612,19 @@ function schedulePriceUpdate() {
 }
 
 // BAŞLAT
+
+document.getElementById("skinGrid").addEventListener("click", event => {
+
+    if (event.target.closest("button, select, label, input, a")) return;
+
+    const card = event.target.closest(".card[data-index]");
+
+    if (card) openSkin(Number(card.dataset.index));
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeSkin();
+});
 
 loadSkins();
 loadWearImages();
