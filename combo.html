@@ -689,6 +689,14 @@ function getColor(name) {
 
     const n = name.toLowerCase();
 
+    // Gamma Doppler önce kontrol edilmeli (adında "doppler" geçiyor)
+    if (/gamma doppler/.test(n))
+        return "Yeşil";
+
+    // Görünüşü mavi olan kaplamalar (adında "blue" geçmese de)
+    if (/\| doppler|bright water|case hardened|amphibious|polygon|cool mint|mogul|lunar weave/.test(n))
+        return "Mavi";
+
     if (/ruby|crimson|slaughter|blood|red/.test(n))
         return "Kırmızı";
 
@@ -708,6 +716,7 @@ function getColor(name) {
         return "Altın";
 
     return "Diğer";
+}
 }
 
 // SKİNLERİ YÜKLE
