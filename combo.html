@@ -495,6 +495,9 @@ footer {
         <button class="filter" onclick="setColor('Yeşil',this)">Yeşil</button>
         <button class="filter" onclick="setColor('Siyah',this)">Siyah</button>
         <button class="filter" onclick="setColor('Altın',this)">Altın</button>
+        <button class="filter" onclick="setColor('Turuncu',this)">Turuncu</button>
+        <button class="filter" onclick="setColor('Beyaz',this)">Beyaz</button>
+        <button class="filter" onclick="setColor('Diğer',this)">Diğer</button>
 
     </div>
 
@@ -624,8 +627,7 @@ footer {
 
 // SKIN API
 
-const API =
-"https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json";
+const API = "/api/skins";
 
 let allSkins = [];
 let knives = [];
@@ -678,7 +680,7 @@ function getType(item) {
         category.includes("knife") ||
         weapon.includes("knife") ||
         name.includes("knife") ||
-                name.startsWith("★")
+        name.startsWith("★")
     ) return "knife";
 
     if (weapon === "ak-47") return "ak";
@@ -687,11 +689,97 @@ function getType(item) {
     return null;
 }
 
+// AK-47 / DESERT EAGLE RENK LİSTESİ
+// Bir skini başka renge taşımak için adını başka listeye koy.
+
+const WEAPON_COLOR_LISTS = {
+
+    "Mavi": [
+        "AK-47 | Aquamarine Revenge", "AK-47 | Blue Laminate",
+        "AK-47 | Case Hardened", "AK-47 | Elite Build",
+        "AK-47 | Frontside Misty", "AK-47 | Ice Coaled",
+        "AK-47 | Jet Set", "AK-47 | Orbit Mk01",
+        "AK-47 | Phantom Disruptor", "AK-47 | Point Disarray",
+        "AK-47 | Vulcan",
+        "Desert Eagle | Cobalt Disruption", "Desert Eagle | Conspiracy",
+        "Desert Eagle | Blue Ply", "Desert Eagle | Trigger Discipline"
+    ],
+
+    "Kırmızı": [
+        "AK-47 | Bloodsport", "AK-47 | Cartel", "AK-47 | Inheritance",
+        "AK-47 | Redline", "AK-47 | Red Laminate",
+        "AK-47 | Searing Rage",
+        "Desert Eagle | Code Red", "Desert Eagle | Crimson Web",
+        "Desert Eagle | Naga"
+    ],
+
+    "Mor": [
+        "AK-47 | Baroque Purple", "AK-47 | Neon Revolution",
+        "AK-47 | Neon Rider", "AK-47 | Wild Lotus",
+        "Desert Eagle | Hypnotic", "Desert Eagle | Ocean Drive"
+    ],
+
+    "Yeşil": [
+        "AK-47 | B the Monster", "AK-47 | Emerald Pinstripe",
+        "AK-47 | Fire Serpent", "AK-47 | Green Laminate",
+        "AK-47 | Hydroponic", "AK-47 | Jaguar", "AK-47 | Jungle Spray",
+        "AK-47 | Olive Polycam", "AK-47 | Predator",
+        "AK-47 | Safari Mesh",
+        "Desert Eagle | Emerald Jörmungandr", "Desert Eagle | Mudder"
+    ],
+
+    "Siyah": [
+        "AK-47 | Black Laminate", "AK-47 | Head Shot",
+        "AK-47 | Leet Museo", "AK-47 | Nightwish", "AK-47 | Slate",
+        "AK-47 | Steel Delta",
+        "Desert Eagle | Directive", "Desert Eagle | Meteorite",
+        "Desert Eagle | Midnight Storm", "Desert Eagle | Night",
+        "Desert Eagle | Night Heist", "Desert Eagle | Pilot",
+        "Desert Eagle | Urban DDPAT", "Desert Eagle | Urban Rubble"
+    ],
+
+    "Altın": [
+        "AK-47 | First Class", "AK-47 | Legion of Anubis",
+        "AK-47 | Panthera onca", "AK-47 | The Empress",
+        "AK-47 | Uncharted", "AK-47 | Gold Arabesque",
+        "Desert Eagle | Golden Koi", "Desert Eagle | Heat Treated",
+        "Desert Eagle | Heirloom", "Desert Eagle | Hand Cannon",
+        "Desert Eagle | Kumicho Dragon", "Desert Eagle | The Bronze",
+        "Desert Eagle | Bronze Deco", "Desert Eagle | Corinthian"
+    ],
+
+    "Turuncu": [
+        "AK-47 | Fuel Injector", "AK-47 | Orange Peel",
+        "AK-47 | Rat Rod", "AK-47 | Safety Net",
+        "AK-47 | Wasteland Rebel",
+        "Desert Eagle | Blaze", "Desert Eagle | Fennec Fox",
+        "Desert Eagle | Oxide Blaze", "Desert Eagle | Sunset Storm 壱",
+        "Desert Eagle | Sunset Storm 弐"
+    ],
+
+    "Beyaz": [
+        "AK-47 | Asiimov", "AK-47 | Crane Flight", "AK-47 | X-Ray",
+        "Desert Eagle | Light Rail", "Desert Eagle | Mecha Industries",
+        "Desert Eagle | Printstream", "Desert Eagle | Calligraffiti"
+    ]
+};
+
+const WEAPON_COLORS = {};
+
+Object.keys(WEAPON_COLOR_LISTS).forEach(color => {
+    WEAPON_COLOR_LISTS[color].forEach(skin => {
+        WEAPON_COLORS[skin.toLowerCase()] = color;
+    });
+});
+
 // RENK BELİRLEME
 
 function getColor(name) {
 
     const n = name.toLowerCase();
+
+    // AK-47 ve Desert Eagle için hazır liste önce bakılır
+    if (WEAPON_COLORS[n]) return WEAPON_COLORS[n];
 
     // Gamma Doppler önce kontrol edilmeli (adında "doppler" geçiyor)
     if (/gamma doppler/.test(n))
@@ -722,7 +810,7 @@ function getColor(name) {
         return "Mavi";
 
     if (/fire serpent/.test(n))
-        return "Kırmızı";
+        return "Yeşil";
 
     if (/hand cannon/.test(n))
         return "Altın";
@@ -1145,6 +1233,9 @@ function renderCatalog() {
                             Kombinime Ekle
                         </button>
 
+                        ${item.type === "ak" || item.type === "deagle"
+                            ? weaponPriceHtml(item,index) : ""}
+
                     </div>
 
                 </div>
@@ -1157,6 +1248,46 @@ function renderCatalog() {
     if (!filtered.length) {
         document.getElementById("skinGrid").innerHTML =
             `<p style="color:#aaa">Skin bulunamadı.</p>`;
+    }
+}
+
+// SİLAH FİYATI (AK-47 / Desert Eagle)
+
+function weaponPriceHtml(item,index) {
+
+    const options = getItemWears(item)
+        .map(w => `<option value="${safe(w)}">${safe(w)}</option>`)
+        .join("");
+
+    return `
+        <select id="wearSel${index}" class="search"
+            style="margin:12px 0 0;padding:10px">
+            ${options}
+        </select>
+
+        <button class="main-btn" onclick="showWeaponPrice(${index})">
+            Fiyatı Göster
+        </button>
+
+        <p id="wprice${index}"
+           style="color:#ffbd73;font-size:13px;margin-top:10px"></p>
+    `;
+}
+
+async function showWeaponPrice(index) {
+
+    const item = allSkins[index];
+    const out = document.getElementById("wprice" + index);
+    const wear = document.getElementById("wearSel" + index).value;
+
+    out.textContent = "Fiyat alınıyor...";
+
+    try {
+        const p = await getPrice(item.name,wear);
+        out.textContent =
+            `${money(p.usd,"USD")} / ${money(p.try,"TRY")}`;
+    } catch(error) {
+        out.textContent = error.message || "Fiyat alınamadı.";
     }
 }
 
