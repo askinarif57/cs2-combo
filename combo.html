@@ -571,6 +571,13 @@ footer {
         <option>Battle-Scarred</option>
     </select>
 
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;
+                  font-size:14px;color:#ffbd73;cursor:pointer">
+        <input type="checkbox" id="knifeST" style="width:auto"
+               onchange="updatePreview()">
+        Bıçak StatTrak™ olsun
+    </label>
+
     <label>Eldiven aşınma durumu</label>
 
     <select id="gloveWear" onchange="updatePreview()">
@@ -1444,8 +1451,7 @@ function renderCatalog() {
                             Kombinime Ekle
                         </button>
 
-                        ${item.type !== "knife" && item.type !== "glove"
-                            ? weaponPriceHtml(item,index) : ""}
+                        ${weaponPriceHtml(item,index)}
 
                     </div>
 
@@ -1513,16 +1519,29 @@ function changeWearImage(index) {
 
 function weaponPriceHtml(item,index) {
 
-    const options = getItemWears(item)
-        .map(w => `<option value="${safe(w)}">${safe(w)}</option>`)
-        .join("");
+    const wears = getItemWears(item);
+
+    const select = wears.length
+        ? `<select id="wearSel${index}" class="search"
+                style="margin:12px 0 0;padding:10px"
+                onchange="changeWearImage(${index})">
+                ${wears.map(w =>
+                    `<option value="${safe(w)}">${safe(w)}</option>`
+                ).join("")}
+           </select>`
+        : "";
+
+    const stattrak = item.stattrak
+        ? `<label style="display:block;margin-top:10px;font-size:13px;
+                  color:#ffbd73;cursor:pointer">
+               <input type="checkbox" id="stSel${index}">
+               StatTrak™
+           </label>`
+        : "";
 
     return `
-        <select id="wearSel${index}" class="search"
-            style="margin:12px 0 0;padding:10px"
-            onchange="changeWearImage(${index})">
-            ${options}
-        </select>
+        ${select}
+        ${stattrak}
 
         <button class="main-btn" onclick="showWeaponPrice(${index})">
             Fiyatı Göster
@@ -1537,14 +1556,19 @@ async function showWeaponPrice(index) {
 
     const item = allSkins[index];
     const out = document.getElementById("wprice" + index);
-    const wear = document.getElementById("wearSel" + index).value;
+    const select = document.getElementById("wearSel" + index);
+    const box = document.getElementById("stSel" + index);
+
+    const wear = select ? select.value : "";
+    const stattrak = !!(box && box.checked);
 
     out.textContent = "Fiyat alınıyor...";
 
     try {
-        const p = await getPrice(item.name,wear);
+        const p = await getPrice(item.name,wear,stattrak);
         out.textContent =
-            `${money(p.usd,"USD")} / ${money(p.try,"TRY")}`;
+            `${money(p.usd,"USD")} / ${money(p.try,"TRY")}` +
+            (stattrak ? " · StatTrak™" : "");
     } catch(error) {
         out.textContent = error.message || "Fiyat alınamadı.";
     }
@@ -1833,12 +1857,16 @@ document.getElementById("search").addEventListener("input",() => {
 // FİYAT SİSTEMİ
 // =================================
 
-async function getPrice(name,wear) {
+async function getPrice(name,wear,stattrak) {
 
     const params = new URLSearchParams({ name });
 
     if (wear) {
         params.set("wear", wear);
+    }
+
+    if (stattrak) {
+        params.set("stattrak", "1");
     }
 
     // Göreli yol: hem localhost hem Render gibi canlı ortamlarda çalışır.
@@ -1933,7 +1961,9 @@ async function loadComboPrices() {
 
     const [knifeResult,gloveResult] = await Promise.allSettled([
 
-        getPrice(knifeName,knifeWear),
+        getPrice(knifeName,knifeWear,
+            document.getElementById("knifeST").checked &&
+            !(knifeItem && knifeItem.stattrak === false)),
         getPrice(gloveName,gloveWear)
 
     ]);
