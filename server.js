@@ -375,6 +375,19 @@ app.get("/api/skins", async (req, res) => {
           weapon: x.weapon ? { name: x.weapon.name } : null,
           pattern: x.pattern ? { id: x.pattern.id } : null,
                     stattrak: x.stattrak === true,
+                    description: x.description ? String(x.description).slice(0, 500) : "",
+          rarity: x.rarity ? { name: x.rarity.name, color: x.rarity.color } : null,
+          min_float: typeof x.min_float === "number" ? x.min_float : null,
+          max_float: typeof x.max_float === "number" ? x.max_float : null,
+          souvenir: x.souvenir === true,
+          team: x.team ? x.team.name : "",
+          collection:
+            Array.isArray(x.collections) && x.collections[0]
+              ? x.collections[0].name
+              : "",
+          crates: Array.isArray(x.crates)
+            ? x.crates.slice(0, 6).map((c) => c.name)
+            : [],
           wears: Array.isArray(x.wears)
             ? x.wears.map((w) => ({ name: w.name }))
             : [],
