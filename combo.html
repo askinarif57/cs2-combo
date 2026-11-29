@@ -718,7 +718,17 @@ function getColor(name) {
 
     if (/gold|fade|tiger tooth|lore|bronze/.test(n))
         return "Altın";
+    if (/frontside misty/.test(n))
+        return "Mavi";
 
+    if (/fire serpent/.test(n))
+        return "Kırmızı";
+
+    if (/hand cannon/.test(n))
+        return "Altın";
+
+    if (/printstream/.test(n))
+        return "Siyah";
     return "Diğer";
 }
 
