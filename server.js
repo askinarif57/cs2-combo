@@ -121,9 +121,17 @@ function getValidWears(baseName, isVanilla) {
   return FINISH_WEARS.get(finish) || WEARS;
 }
 
-function buildMarketHashName(baseName, wear, isVanilla) {
-  if (isVanilla) return baseName;
-  return `${baseName} (${wear})`;
+function buildMarketHashName(baseName, wear, isVanilla, stattrak = false) {
+  let name = baseName;
+
+  if (stattrak) {
+    name = name.startsWith("★")
+      ? name.replace(/^★\s*/, "★ StatTrak™ ")
+      : `StatTrak™ ${name}`;
+  }
+
+  if (isVanilla) return name;
+  return `${name} (${wear})`;
 }
 
 async function getUsdTryRate() {
@@ -306,7 +314,13 @@ app.get("/api/price", async (req, res) => {
     }
   }
 
-  const marketHashName = buildMarketHashName(baseName, wear, isVanilla);
+  const stattrak = req.query.stattrak === "1";
+  const marketHashName = buildMarketHashName(
+    baseName,
+    wear,
+    isVanilla,
+    stattrak
+  );
 
   try {
     const [usd, exchangeRate] = await Promise.all([
@@ -360,6 +374,7 @@ app.get("/api/skins", async (req, res) => {
           category: x.category ? { name: x.category.name } : null,
           weapon: x.weapon ? { name: x.weapon.name } : null,
           pattern: x.pattern ? { id: x.pattern.id } : null,
+                    stattrak: x.stattrak === true,
           wears: Array.isArray(x.wears)
             ? x.wears.map((w) => ({ name: w.name }))
             : [],
