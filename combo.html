@@ -678,13 +678,12 @@ function getType(item) {
         category.includes("knife") ||
         weapon.includes("knife") ||
         name.includes("knife") ||
-        name.startsWith("★")
+                name.startsWith("★")
     ) return "knife";
-) return "knife";
-if (weapon === "ak-47") return "ak";
-if (weapon === "desert eagle") return "deagle";
-return null;
-}
+
+    if (weapon === "ak-47") return "ak";
+    if (weapon === "desert eagle") return "deagle";
+
     return null;
 }
 
