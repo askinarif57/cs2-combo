@@ -1137,12 +1137,12 @@ function renderCatalog() {
                         <h3>${safe(item.name)}</h3>
 
                         <span class="tag">
-                            ${item.type === "knife" ? "BIÇAK" : "ELDİVEN"}
+                            ${{knife:"BIÇAK",glove:"ELDİVEN",ak:"AK-47",deagle:"DEAGLE"}[item.type]}
                             · ${item.color}
                         </span>
 
                         <button class="main-btn"
-                            onclick="chooseSkin(${index})">
+                            onclick="chooseSkin(${index})" ${item.type === "knife" || item.type === "glove" ? "" : 'style="display:none"'}>
                             Kombinime Ekle
                         </button>
 
