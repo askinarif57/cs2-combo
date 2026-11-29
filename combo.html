@@ -496,6 +496,10 @@ footer {
         <button class="filter" onclick="setType('ak',this)">AK-47</button>
         <button class="filter" onclick="setType('deagle',this)">Desert Eagle</button>
         <button class="filter" onclick="setType('awp',this)">AWP</button>
+        <button class="filter" onclick="setType('m4a4',this)">M4A4</button>
+        <button class="filter" onclick="setType('m4a1s',this)">M4A1-S</button>
+        <button class="filter" onclick="setType('usp',this)">USP-S</button>
+        <button class="filter" onclick="setType('glock',this)">Glock-18</button>
     </div>
 
     <div class="filters" id="colorFilters">
@@ -698,6 +702,10 @@ function getType(item) {
     if (weapon === "ak-47") return "ak";
     if (weapon === "desert eagle") return "deagle";
     if (weapon === "awp") return "awp";
+    if (weapon === "m4a4") return "m4a4";
+    if (weapon === "m4a1-s") return "m4a1s";
+    if (weapon === "usp-s") return "usp";
+    if (weapon === "glock-18") return "glock";
 
     return null;
 }
@@ -720,7 +728,40 @@ const WEAPON_COLOR_LISTS = {
         "AWP | Man-o'-war",
         "AWP | Elite Build",
         "AWP | Phobos",
-        "AWP | Atheris"
+        "AWP | Atheris",
+        "M4A4 | Desolate Space",
+        "M4A4 | Poseidon",
+        "M4A4 | Cyber Security",
+        "M4A4 | Zirka",
+        "M4A4 | Tornado",
+        "M4A4 | Heaven Guard",
+        "M4A4 | Global Offensive",
+        "M4A1-S | Blue Phosphor",
+        "M4A1-S | Atomic Alloy",
+        "M4A1-S | Guardian",
+        "M4A1-S | Leaded Glass",
+        "M4A1-S | Control Panel",
+        "M4A1-S | Dark Water",
+        "M4A1-S | Briefing",
+        "M4A1-S | Bright Water",
+        "M4A1-S | Stratosphere",
+        "M4A1-S | Hot Rod",
+        "USP-S | Orion",
+        "USP-S | Cortex",
+        "USP-S | Blueprint",
+        "USP-S | Guardian",
+        "USP-S | Dark Water",
+        "USP-S | Royal Blue",
+        "USP-S | Business Class",
+        "USP-S | Target Acquired",
+        "Glock-18 | Water Elemental",
+        "Glock-18 | Moonrise",
+        "Glock-18 | Royal Legion",
+        "Glock-18 | Steel Disruption",
+        "Glock-18 | Groundwater",
+        "Glock-18 | Blue Fissure",
+        "Glock-18 | Clear Polymer",
+        "Glock-18 | Block-18"
     ],
 
     "Kırmızı": [
@@ -731,7 +772,20 @@ const WEAPON_COLOR_LISTS = {
         "Desert Eagle | Naga",
         "AWP | Redline",
         "AWP | Oni Taiji",
-        "AWP | Capillary"
+        "AWP | Capillary",
+        "M4A4 | Howl",
+        "M4A4 | Hellfire",
+        "M4A4 | Evil Daimyo",
+        "M4A4 | Red DDPAT",
+        "M4A4 | Spider Lily",
+        "M4A4 | Choppa",
+        "M4A1-S | Chantico's Fire",
+        "M4A1-S | Decimator",
+        "USP-S | Ticket to Hell",
+        "USP-S | Blood Tiger",
+        "Glock-18 | Candy Apple",
+        "Glock-18 | Dragon Tattoo",
+        "Glock-18 | Shinobu"
     ],
 
     "Mor": [
@@ -740,7 +794,18 @@ const WEAPON_COLOR_LISTS = {
         "Desert Eagle | Hypnotic", "Desert Eagle | Ocean Drive",
         "AWP | Pink DDPAT",
         "AWP | Chromatic Aberration",
-        "AWP | Fever Dream"
+        "AWP | Fever Dream",
+        "M4A4 | In Living Color",
+        "M4A4 | Tooth Fairy",
+        "M4A4 | Bishop",
+        "M4A1-S | Nightmare",
+        "M4A1-S | Player Two",
+        "M4A1-S | Fizzy POP",
+        "M4A1-S | Vaporwave",
+        "M4A1-S | Night Terror",
+        "USP-S | Ancient Visions",
+        "Glock-18 | Twilight Galaxy",
+        "Glock-18 | Vogue"
     ],
 
     "Yeşil": [
@@ -757,7 +822,38 @@ const WEAPON_COLOR_LISTS = {
         "AWP | Worm God",
         "AWP | Snake Camo",
         "AWP | Safari Mesh",
-        "AWP | Chrome Cannon"
+        "AWP | Chrome Cannon",
+        "M4A4 | Dragon King",
+        "M4A4 | Bullet Rain",
+        "M4A4 | Radiation Hazard",
+        "M4A4 | Jungle Tiger",
+        "M4A4 | Modern Hunter",
+        "M4A4 | Converter",
+        "M4A4 | Temukau",
+        "M4A4 | Mainframe",
+        "M4A4 | The Coalition",
+        "M4A1-S | Hyper Beast",
+        "M4A1-S | Basilisk",
+        "M4A1-S | Welcome to the Jungle",
+        "M4A1-S | Moss Quartz",
+        "M4A1-S | Emphorosaur-S",
+        "M4A1-S | Boreal Forest",
+        "M4A1-S | VariCamo",
+        "USP-S | Caiman",
+        "USP-S | Serum",
+        "USP-S | Overgrowth",
+        "USP-S | Monster Mashup",
+        "USP-S | Jawbreaker",
+        "USP-S | Forest Leaves",
+        "USP-S | Para Green",
+        "USP-S | Pathfinder",
+        "Glock-18 | Bullet Queen",
+        "Glock-18 | Gamma Doppler",
+        "Glock-18 | Off World",
+        "Glock-18 | Synth Leaf",
+        "Glock-18 | Franklin",
+        "Glock-18 | Nuclear Garden",
+        "Glock-18 | Green Line"
     ],
 
     "Siyah": [
@@ -773,7 +869,30 @@ const WEAPON_COLOR_LISTS = {
         "AWP | Mortis",
         "AWP | Exoskeleton",
         "AWP | Acheron",
-        "AWP | PAW"
+        "AWP | PAW",
+        "M4A4 | Neo-Noir",
+        "M4A4 | Magnesium",
+        "M4A4 | Griffin",
+        "M4A4 | Urban DDPAT",
+        "M4A4 | Etch Lord",
+        "M4A1-S | Knight",
+        "M4A1-S | Flashback",
+        "M4A1-S | Black Lotus",
+        "M4A1-S | Nitro",
+        "USP-S | Kill Confirmed",
+        "USP-S | Neo-Noir",
+        "USP-S | The Traitor",
+        "USP-S | Flashback",
+        "USP-S | Black Lotus",
+        "USP-S | Stainless",
+        "USP-S | Night Ops",
+        "Glock-18 | Neo-Noir",
+        "Glock-18 | Ironwork",
+        "Glock-18 | Grinder",
+        "Glock-18 | Catacombs",
+        "Glock-18 | Night",
+        "Glock-18 | Wraiths",
+        "Glock-18 | Umbral Rabbit"
     ],
 
     "Altın": [
@@ -792,7 +911,24 @@ const WEAPON_COLOR_LISTS = {
         "AWP | Sun in Leo",
         "AWP | Black Nile",
         "AWP | The Prince",
-        "AWP | Crakow!"
+        "AWP | Crakow!",
+        "M4A4 | The Emperor",
+        "M4A4 | Royal Paladin",
+        "M4A4 | Desert-Strike",
+        "M4A4 | Eye of Horus",
+        "M4A1-S | Golden Coil",
+        "M4A1-S | Master Piece",
+        "M4A1-S | Icarus Fell",
+        "USP-S | Road Rash",
+        "USP-S | Lead Conduit",
+        "USP-S | Desert Tactical",
+        "Glock-18 | Fade",
+        "Glock-18 | Weasel",
+        "Glock-18 | Warhawk",
+        "Glock-18 | Sand Dune",
+        "Glock-18 | Brass",
+        "Glock-18 | Ramese's Reach",
+        "Glock-18 | Gold Toof"
     ],
 
     "Turuncu": [
@@ -804,7 +940,19 @@ const WEAPON_COLOR_LISTS = {
         "Desert Eagle | Sunset Storm 弐",
         "AWP | BOOM",
         "AWP | Electric Hive",
-        "AWP | Wildfire"
+        "AWP | Wildfire",
+        "M4A4 | Buzz Kill",
+        "M4A4 | Daybreak",
+        "M4A1-S | Imminent Danger",
+        "USP-S | Torque",
+        "USP-S | Check Engine",
+        "Glock-18 | Wasteland Rebel",
+        "Glock-18 | Reactor",
+        "Glock-18 | Snack Attack",
+        "Glock-18 | High Beam",
+        "Glock-18 | Bunsen Burner",
+        "Glock-18 | Oxide Blaze",
+        "Glock-18 | Fully Tuned"
     ],
 
     "Beyaz": [
@@ -813,7 +961,16 @@ const WEAPON_COLOR_LISTS = {
         "Desert Eagle | Printstream", "Desert Eagle | Calligraffiti",
         "AWP | Asiimov",
         "AWP | Gungnir",
-        "AWP | Duality"
+        "AWP | Duality",
+        "M4A4 | Asiimov",
+        "M4A4 | X-Ray",
+        "M4A4 | Faded Zebra",
+        "M4A1-S | Printstream",
+        "M4A1-S | Cyrex",
+        "M4A1-S | Mecha Industries",
+        "USP-S | Printstream",
+        "USP-S | Whiteout",
+        "USP-S | Cyrex"
     ]
 };
 
@@ -1278,7 +1435,7 @@ function renderCatalog() {
                         <h3>${safe(item.name)}</h3>
 
                         <span class="tag">
-                            ${{knife:"BIÇAK",glove:"ELDİVEN",ak:"AK-47",deagle:"DEAGLE",awp:"AWP"}[item.type]}
+                            ${{knife:"BIÇAK",glove:"ELDİVEN",ak:"AK-47",deagle:"DEAGLE",awp:"AWP",m4a4:"M4A4",m4a1s:"M4A1-S",usp:"USP-S",glock:"GLOCK-18"}[item.type]}
                             · ${item.color}
                         </span>
 
@@ -1287,7 +1444,7 @@ function renderCatalog() {
                             Kombinime Ekle
                         </button>
 
-                        ${item.type === "ak" || item.type === "deagle" || item.type === "awp"
+                        ${item.type !== "knife" && item.type !== "glove"
                             ? weaponPriceHtml(item,index) : ""}
 
                     </div>
