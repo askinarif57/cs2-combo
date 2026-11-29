@@ -484,6 +484,7 @@ footer {
         <button class="filter" onclick="setType('glove',this)">Eldivenler</button>
         <button class="filter" onclick="setType('ak',this)">AK-47</button>
         <button class="filter" onclick="setType('deagle',this)">Desert Eagle</button>
+        <button class="filter" onclick="setType('awp',this)">AWP</button>
     </div>
 
     <div class="filters" id="colorFilters">
@@ -685,6 +686,7 @@ function getType(item) {
 
     if (weapon === "ak-47") return "ak";
     if (weapon === "desert eagle") return "deagle";
+    if (weapon === "awp") return "awp";
 
     return null;
 }
@@ -702,7 +704,12 @@ const WEAPON_COLOR_LISTS = {
         "AK-47 | Phantom Disruptor", "AK-47 | Point Disarray",
         "AK-47 | Vulcan",
         "Desert Eagle | Cobalt Disruption", "Desert Eagle | Conspiracy",
-        "Desert Eagle | Blue Ply", "Desert Eagle | Trigger Discipline"
+        "Desert Eagle | Blue Ply", "Desert Eagle | Trigger Discipline",
+        "AWP | Lightning Strike",
+        "AWP | Man-o'-war",
+        "AWP | Elite Build",
+        "AWP | Phobos",
+        "AWP | Atheris"
     ],
 
     "Kırmızı": [
@@ -710,13 +717,19 @@ const WEAPON_COLOR_LISTS = {
         "AK-47 | Redline", "AK-47 | Red Laminate",
         "AK-47 | Searing Rage",
         "Desert Eagle | Code Red", "Desert Eagle | Crimson Web",
-        "Desert Eagle | Naga"
+        "Desert Eagle | Naga",
+        "AWP | Redline",
+        "AWP | Oni Taiji",
+        "AWP | Capillary"
     ],
 
     "Mor": [
         "AK-47 | Baroque Purple", "AK-47 | Neon Revolution",
         "AK-47 | Neon Rider", "AK-47 | Wild Lotus",
-        "Desert Eagle | Hypnotic", "Desert Eagle | Ocean Drive"
+        "Desert Eagle | Hypnotic", "Desert Eagle | Ocean Drive",
+        "AWP | Pink DDPAT",
+        "AWP | Chromatic Aberration",
+        "AWP | Fever Dream"
     ],
 
     "Yeşil": [
@@ -725,7 +738,15 @@ const WEAPON_COLOR_LISTS = {
         "AK-47 | Hydroponic", "AK-47 | Jaguar", "AK-47 | Jungle Spray",
         "AK-47 | Olive Polycam", "AK-47 | Predator",
         "AK-47 | Safari Mesh",
-        "Desert Eagle | Emerald Jörmungandr", "Desert Eagle | Mudder"
+        "Desert Eagle | Emerald Jörmungandr", "Desert Eagle | Mudder",
+        "AWP | Hyper Beast",
+        "AWP | Containment Breach",
+        "AWP | Pit Viper",
+        "AWP | Corticera",
+        "AWP | Worm God",
+        "AWP | Snake Camo",
+        "AWP | Safari Mesh",
+        "AWP | Chrome Cannon"
     ],
 
     "Siyah": [
@@ -735,7 +756,13 @@ const WEAPON_COLOR_LISTS = {
         "Desert Eagle | Directive", "Desert Eagle | Meteorite",
         "Desert Eagle | Midnight Storm", "Desert Eagle | Night",
         "Desert Eagle | Night Heist", "Desert Eagle | Pilot",
-        "Desert Eagle | Urban DDPAT", "Desert Eagle | Urban Rubble"
+        "Desert Eagle | Urban DDPAT", "Desert Eagle | Urban Rubble",
+        "AWP | Neo-Noir",
+        "AWP | Graphite",
+        "AWP | Mortis",
+        "AWP | Exoskeleton",
+        "AWP | Acheron",
+        "AWP | PAW"
     ],
 
     "Altın": [
@@ -745,7 +772,16 @@ const WEAPON_COLOR_LISTS = {
         "Desert Eagle | Golden Koi", "Desert Eagle | Heat Treated",
         "Desert Eagle | Heirloom", "Desert Eagle | Hand Cannon",
         "Desert Eagle | Kumicho Dragon", "Desert Eagle | The Bronze",
-        "Desert Eagle | Bronze Deco", "Desert Eagle | Corinthian"
+        "Desert Eagle | Bronze Deco", "Desert Eagle | Corinthian",
+        "AWP | Dragon Lore",
+        "AWP | Medusa",
+        "AWP | Fade",
+        "AWP | Desert Hydra",
+        "AWP | Silk Tiger",
+        "AWP | Sun in Leo",
+        "AWP | Black Nile",
+        "AWP | The Prince",
+        "AWP | Crakow!"
     ],
 
     "Turuncu": [
@@ -754,13 +790,19 @@ const WEAPON_COLOR_LISTS = {
         "AK-47 | Wasteland Rebel",
         "Desert Eagle | Blaze", "Desert Eagle | Fennec Fox",
         "Desert Eagle | Oxide Blaze", "Desert Eagle | Sunset Storm 壱",
-        "Desert Eagle | Sunset Storm 弐"
+        "Desert Eagle | Sunset Storm 弐",
+        "AWP | BOOM",
+        "AWP | Electric Hive",
+        "AWP | Wildfire"
     ],
 
     "Beyaz": [
         "AK-47 | Asiimov", "AK-47 | Crane Flight", "AK-47 | X-Ray",
         "Desert Eagle | Light Rail", "Desert Eagle | Mecha Industries",
-        "Desert Eagle | Printstream", "Desert Eagle | Calligraffiti"
+        "Desert Eagle | Printstream", "Desert Eagle | Calligraffiti",
+        "AWP | Asiimov",
+        "AWP | Gungnir",
+        "AWP | Duality"
     ]
 };
 
@@ -1224,7 +1266,7 @@ function renderCatalog() {
                         <h3>${safe(item.name)}</h3>
 
                         <span class="tag">
-                            ${{knife:"BIÇAK",glove:"ELDİVEN",ak:"AK-47",deagle:"DEAGLE"}[item.type]}
+                            ${{knife:"BIÇAK",glove:"ELDİVEN",ak:"AK-47",deagle:"DEAGLE",awp:"AWP"}[item.type]}
                             · ${item.color}
                         </span>
 
@@ -1233,7 +1275,7 @@ function renderCatalog() {
                             Kombinime Ekle
                         </button>
 
-                        ${item.type === "ak" || item.type === "deagle"
+                        ${item.type === "ak" || item.type === "deagle" || item.type === "awp"
                             ? weaponPriceHtml(item,index) : ""}
 
                     </div>
