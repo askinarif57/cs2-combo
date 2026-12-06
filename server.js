@@ -453,6 +453,78 @@ app.get("/api/wear-images", async (req, res) => {
     res.status(502).json({ error: "Aşınma görselleri alınamadı." });
   }
 });
+// Sticker listesi (renk analizi için) ve sticker fiyatı.
+const STICKERS_URL =
+  "https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/stickers.json";
+let stickersCache = null;
+
+app.get("/api/stickers", async (req, res) => {
+  try {
+    if (!stickersCache || Date.now() - stickersCache.time > SKINS_TTL) {
+      const r = await fetch(STICKERS_URL, { signal: AbortSignal.timeout(60000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
+
+      const slim = data
+        .filter((x) => x && x.name && x.image)
+        .map((x) => ({
+          name: x.name,
+          market_hash_name: x.market_hash_name || x.name,
+          image: x.image,
+          effect: x.effect || "",
+          type: x.type || "",
+          team: x.tournament_team || (x.team && x.team.name) || "",
+          event:
+            x.tournament_event || (x.tournament && x.tournament.name) || "",
+        }));
+
+      stickersCache = { time: Date.now(), body: JSON.stringify(slim) };
+    }
+
+    res.type("application/json").send(stickersCache.body);
+  } catch (err) {
+    if (stickersCache) {
+      return res.type("application/json").send(stickersCache.body);
+    }
+    console.error("Sticker listesi hatası:", err);
+    res.status(502).json({
+      error: "Sticker listesi alınamadı.",
+      code: "STICKERS_UNAVAILABLE",
+    });
+  }
+});
+
+app.get("/api/sticker-price", async (req, res) => {
+  const name = String(req.query.name || "").trim();
+
+  if (!name.startsWith("Sticker | ")) {
+    return res.status(400).json({
+      error: "Geçersiz sticker adı.",
+      code: "INVALID_STICKER",
+    });
+  }
+
+  try {
+    const [usd, exchangeRate] = await Promise.all([
+      getSteamUsdPrice(name),
+      getUsdTryRate(),
+    ]);
+
+    res.json({
+      marketHashName: name,
+      usd: Number(usd.toFixed(2)),
+      try: Number((usd * exchangeRate).toFixed(2)),
+      exchangeRate,
+    });
+  } catch (err) {
+    res.status(err.status || 500).json({
+      error: err.message || "Sticker fiyatı alınamadı.",
+      code: err.code || "PRICE_ERROR",
+      marketHashName: name,
+    });
+  }
+});
+
 app.listen(PORT, () => {
 
   console.log(`Sunucu çalışıyor -> http://localhost:${PORT}/`);
