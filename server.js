@@ -524,8 +524,123 @@ app.get("/api/sticker-price", async (req, res) => {
     });
   }
 });
+  }
+// Skinport fiyatları (ücretsiz, anahtar gerektirmez, 5 dakikada bir yenilenir).
+const SKINPORT_URL =
+  "https://api.skinport.com/v1/items?app_id=730&currency=EUR&tradable=0";
+const SKINPORT_TTL = 5 * 60 * 1000;
+let skinportCache = null;
+let skinportLoading = null;
+let ratesCache = null;
+
+async function getRates() {
+  if (ratesCache && Date.now() - ratesCache.time < 10 * 60 * 1000) {
+    return ratesCache.value;
+  }
+
+  const r = await fetch("https://open.er-api.com/v6/latest/USD", {
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!r.ok) throw new Error(`Kur alınamadı (HTTP ${r.status}).`);
+
+  const data = await r.json();
+  const eur = Number(data?.rates?.EUR);
+  const tl = Number(data?.rates?.TRY);
+  if (!eur || !tl) throw new Error("Geçersiz kur verisi.");
+
+  ratesCache = { time: Date.now(), value: { eur, tl } };
+  return ratesCache.value;
+}
+
+async function loadSkinport() {
+  const r = await fetch(SKINPORT_URL, {
+    headers: { "Accept-Encoding": "br" },
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!r.ok) throw new Error(`Skinport yanıt vermedi (HTTP ${r.status}).`);
+
+  const data = await r.json();
+  const map = new Map();
+
+  for (const x of data) {
+    if (!x || !x.market_hash_name) continue;
+    map.set(x.market_hash_name, {
+      min: x.min_price,
+      suggested: x.suggested_price,
+      quantity: x.quantity || 0,
+      url: x.item_page || "",
+    });
+  }
+
+  return map;
+}
+
+app.get("/api/skinport-price", async (req, res) => {
+  const name = String(req.query.name || "").trim();
+
+  if (!name) {
+    return res.status(400).json({
+      error: "Skin adı gerekli.",
+      code: "NAME_REQUIRED",
+    });
+  }
+
+  try {
+    if (!skinportCache || Date.now() - skinportCache.time > SKINPORT_TTL) {
+      if (!skinportLoading) {
+        skinportLoading = loadSkinport().finally(() => {
+          skinportLoading = null;
+        });
+      }
+
+      try {
+        skinportCache = { time: Date.now(), map: await skinportLoading };
+      } catch (err) {
+        if (!skinportCache) throw err;
+      }
+    }
+
+    const item = skinportCache.map.get(name);
+
+    if (!item) {
+      return res.status(404).json({
+        error: "Bu ürün Skinport'ta listelenmiyor.",
+        code: "NOT_FOUND",
+      });
+    }
+
+    if (item.min == null || !item.quantity) {
+      return res.status(404).json({
+        error: "Skinport'ta şu an satışta yok.",
+        code: "NO_LISTINGS",
+      });
+    }
+
+    const { eur, tl } = await getRates();
+    const toUsd = (v) => (v == null ? null : Number((v / eur).toFixed(2)));
+    const toTry = (v) =>
+      v == null ? null : Number(((v / eur) * tl).toFixed(2));
+
+    res.json({
+      marketHashName: name,
+      minUsd: toUsd(item.min),
+      minTry: toTry(item.min),
+      suggestedUsd: toUsd(item.suggested),
+      suggestedTry: toTry(item.suggested),
+      quantity: item.quantity,
+      url: item.url,
+    });
+  } catch (err) {
+    console.error("Skinport hatası:", err);
+    res.status(502).json({
+      error: "Skinport fiyatı alınamadı.",
+      code: "SKINPORT_UNAVAILABLE",
+    });
+  }
+});
 
 app.listen(PORT, () => {
+
 
   console.log(`Sunucu çalışıyor -> http://localhost:${PORT}/`);
 });
