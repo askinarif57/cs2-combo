@@ -524,7 +524,7 @@ app.get("/api/sticker-price", async (req, res) => {
     });
   }
 });
-  }
+  
 // Skinport fiyatları (ücretsiz, anahtar gerektirmez, 5 dakikada bir yenilenir).
 const SKINPORT_URL =
   "https://api.skinport.com/v1/items?app_id=730&currency=EUR&tradable=0";
